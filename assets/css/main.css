@@ -309,94 +309,172 @@ pre {
 /* ==========================================================================
    Проекция массива кадра на сетку пикселей
    ========================================================================== */
-/* Кнопка режима: компактная, «0/1» моноширинным */
-.btn-projection {
+/* Переключатель режима: «0/1» + дорожка со бегунком */
+.switch {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
     width: auto;
-    min-width: 52px;
-    padding: 5px 10px;
-    border-radius: 8px;
+    padding: 3px 4px 3px 8px;
+    border: 1px solid var(--color-border);
+    border-radius: 999px;
+    background: var(--color-saved-frames-bg);
+    color: var(--color-secondary-text);
     font-family: var(--font-mono);
-    font-size: 13px;
-    line-height: 1.2;
+    font-size: 12px;
+    line-height: 1;
+    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
 }
 
-#projection-toggle[aria-pressed='true'] {
-    box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.75);
+.switch:focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
 }
 
-/* Бит в клетке существует всегда, но виден только в режиме проекции */
-.pixel-bit {
-    display: none;
+.switch-track {
+    position: relative;
+    width: 30px;
+    height: 16px;
+    border-radius: 999px;
+    background: #9aa0a6;
+    transition: background-color 0.2s ease;
 }
 
-#pixel-grid.projection {
-    align-items: flex-start;
-    width: fit-content;
-    margin-inline: auto;
-    font-family: var(--font-mono);
-    font-size: 13px;
-    line-height: 1.2;
+.switch-thumb {
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: #fff;
+    transition: transform 0.2s ease;
+}
+
+.switch[aria-checked='true'] {
+    border-color: var(--color-btn-primary);
     color: var(--text-color);
 }
 
-#pixel-grid.projection::before,
-#pixel-grid.projection::after {
-    white-space: pre;
+.switch[aria-checked='true'] .switch-track {
+    background: var(--color-btn-primary);
 }
 
-/* Первая строка массива: «byte customChar0[8] = {» */
-#pixel-grid.projection::before {
-    content: attr(data-array-header);
+.switch[aria-checked='true'] .switch-thumb {
+    transform: translateX(14px);
 }
 
-/* Закрывающая скобка */
-#pixel-grid.projection::after {
-    content: '};';
-}
-
-/* Строки сдвинуты относительно заголовка — как в сгенерированном коде */
-#pixel-grid.projection .pixel-row {
-    padding-inline-start: 2ch;
-}
-
-#pixel-grid.projection .pixel-row::before {
-    content: '0b';
-    min-width: 3ch;
-    margin-inline-end: 10px;
-    text-align: right;
-    color: var(--color-secondary-text);
-}
-
-#pixel-grid.projection .pixel-row::after {
-    content: ',';
-    margin-inline-start: 8px;
-    color: var(--color-secondary-text);
-}
-
-#pixel-grid.projection .pixel {
+/* Обёртка: строки кода над и под сеткой. Высота анимируется, чтобы панель
+   плавно росла и сжималась, а не прыгала */
+.pixel-editor {
     display: flex;
+    flex-direction: column;
     align-items: center;
-    justify-content: center;
+    font-family: var(--font-mono);
+    font-size: 13px;
 }
 
-#pixel-grid.projection .pixel-bit {
+.array-line {
+    align-self: stretch;
+    text-align: left;
+    height: 0;
+    opacity: 0;
+    overflow: hidden;
+    white-space: pre;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    line-height: 20px;
+    color: var(--text-color);
+    transition: height 0.22s ease, opacity 0.18s ease;
+}
+
+.pixel-editor.projection .array-line {
+    height: 20px;
+    opacity: 1;
+}
+
+/* Бит в клетке живёт всегда и проявляется по opacity, чтобы появление
+   и исчезновение были плавными, а не скачком */
+.pixel-bit {
     display: block;
+    opacity: 0;
     font-family: var(--font-mono);
     font-size: 12px;
     font-weight: 600;
     line-height: 1;
     pointer-events: none;
     user-select: none;
+    transition: opacity 0.18s ease;
+}
+
+.pixel-editor.projection .pixel-bit {
+    opacity: 1;
+}
+
+/* Метки стоят в свободном поле по бокам сетки: клетки при включении режима
+   не смещаются, меняется только высота панели. Как и биты, они проявляются
+   через opacity */
+.pixel-editor .pixel-row {
+    position: relative;
+}
+
+.pixel-editor .pixel-row::before {
+    content: '0b';
+    position: absolute;
+    right: 100%;
+    top: 50%;
+    transform: translateY(-50%);
+    margin-inline-end: 10px;
+    color: var(--color-secondary-text);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.18s ease;
+}
+
+.pixel-editor .pixel-row::after {
+    content: ',';
+    position: absolute;
+    left: 100%;
+    top: 50%;
+    transform: translateY(-50%);
+    margin-inline-start: 8px;
+    color: var(--color-secondary-text);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.18s ease;
+}
+
+.pixel-editor.projection .pixel-row::before,
+.pixel-editor.projection .pixel-row::after {
+    opacity: 1;
+}
+
+.pixel-editor.projection .pixel {
+    display: flex;
+    align-items: center;
+    justify-content: center;
 }
 
 /* Контраст цифры на фоне клетки сохраняется в обеих темах:
    фон задаётся --color-off / --color-on, они одинаковы для светлой и тёмной */
-#pixel-grid.projection .pixel.off .pixel-bit {
+.pixel-editor .pixel.off .pixel-bit {
     color: #10340f;
 }
 
-#pixel-grid.projection .pixel.on .pixel-bit {
+.pixel-editor .pixel.on .pixel-bit {
     color: #f1f1f1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .array-line,
+    .pixel-bit,
+    .pixel-editor .pixel-row::before,
+    .pixel-editor .pixel-row::after,
+    .switch,
+    .switch-track,
+    .switch-thumb {
+        transition: none;
+    }
 }
 
 .butContainer {

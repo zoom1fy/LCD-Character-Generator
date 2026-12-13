@@ -258,18 +258,18 @@ function displayedFrameIndex() {
 
 // Заголовок массива в режиме проекции — тот же текст, что и в сгенерированном коде
 function updateProjectionHeader() {
-  const grid = document.getElementById('pixel-grid');
-  if (!grid) return;
-  grid.dataset.arrayHeader = frameArrayHeader(`customChar${displayedFrameIndex()}`);
+  const header = document.getElementById('array-header');
+  if (!header) return;
+  header.textContent = frameArrayHeader(`customChar${displayedFrameIndex()}`);
 }
 
-// Синхронизирует разметку и кнопку с состоянием режима
+// Синхронизирует разметку и переключатель с состоянием режима
 function syncProjectionUi() {
-  const grid = document.getElementById('pixel-grid');
-  if (!grid) return;
-  grid.classList.toggle('projection', projectionEnabled);
+  const editor = document.getElementById('pixel-editor');
+  if (!editor) return;
+  editor.classList.toggle('projection', projectionEnabled);
   const toggle = document.getElementById('projection-toggle');
-  if (toggle) toggle.setAttribute('aria-pressed', String(projectionEnabled));
+  if (toggle) toggle.setAttribute('aria-checked', String(projectionEnabled));
   updateProjectionHeader();
 }
 

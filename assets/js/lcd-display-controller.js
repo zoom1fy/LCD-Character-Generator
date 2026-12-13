@@ -117,9 +117,12 @@ function switchCell(index) {
     calculateMemoryUsage();
 
     if (savedFrames.length > 0) {
+      // В редакторе показан первый кадр — проекция должна показывать именно его
+      currentFrameIndex = 0;
       loadFrame(savedFrames[0]);
       startCellAnimation(index); // Запускаем анимацию для новой ячейки
     } else {
+      currentFrameIndex = -1;
       clear();
     }
   }

@@ -1,4 +1,4 @@
-const PROJECT_VERSION = '0.20.0';
+const PROJECT_VERSION = '0.21.0';
 
 /*============ ТЕМА ОФОРМЛЕНИЯ ============*/
 const THEME_STORAGE_KEY = 'theme';
@@ -178,6 +178,12 @@ function generatePixelGrid(rows = 8, cols = 5) {
         translations[userLang].pixel_label.replace('{0}', row + 1).replace('{1}', col + 1)
       );
 
+      // Бит для режима проекции: декоративный, состояние озвучивается через aria-pressed
+      const bit = document.createElement('span');
+      bit.className = 'pixel-bit';
+      bit.setAttribute('aria-hidden', 'true');
+      pixel.appendChild(bit);
+
       rowEl.appendChild(pixel);
     }
 
@@ -217,6 +223,9 @@ function setPixelState(pixel, isOn) {
   pixel.classList.toggle('on', isOn);
   pixel.classList.toggle('off', !isOn);
   pixel.setAttribute('aria-pressed', String(isOn));
+  // Бит виден только в режиме проекции, но держим его актуальным всегда
+  const bit = pixel.querySelector('.pixel-bit');
+  if (bit) bit.textContent = isOn ? '1' : '0';
 }
 
 function togglePixel(pixel) {
@@ -234,6 +243,40 @@ function updateAllPixels() {
       setPixelState(pixel, val === 1);
     });
   });
+  updateProjectionHeader();
+}
+
+/*============ ПРОЕКЦИЯ МАССИВА КАДРА НА СЕТКУ ============*/
+let projectionEnabled = false;
+
+// Кадр, который сейчас показан в редакторе: его номер и есть имя массива в скетче
+function displayedFrameIndex() {
+  const index = editingFrameIndex !== null ? editingFrameIndex : currentFrameIndex;
+  if (index < 0) return 0;
+  return savedFrames.length > 0 ? Math.min(index, savedFrames.length - 1) : 0;
+}
+
+// Заголовок массива в режиме проекции — тот же текст, что и в сгенерированном коде
+function updateProjectionHeader() {
+  const grid = document.getElementById('pixel-grid');
+  if (!grid) return;
+  grid.dataset.arrayHeader = frameArrayHeader(`customChar${displayedFrameIndex()}`);
+}
+
+// Синхронизирует разметку и кнопку с состоянием режима
+function syncProjectionUi() {
+  const grid = document.getElementById('pixel-grid');
+  if (!grid) return;
+  grid.classList.toggle('projection', projectionEnabled);
+  const toggle = document.getElementById('projection-toggle');
+  if (toggle) toggle.setAttribute('aria-pressed', String(projectionEnabled));
+  updateProjectionHeader();
+}
+
+function toggleProjection() {
+  projectionEnabled = !projectionEnabled;
+  syncProjectionUi();
+  scheduleWorkspaceSave();
 }
 
 /*============ ТРАНСФОРМАЦИИ И ИНВЕРСИЯ ============*/
@@ -278,9 +321,12 @@ function syncCurrentCellFrames() {
 function saveFrame() {
   if (savedFrames.length * memoryPerChar < totalMemory) {
     savedFrames.push(clone(customchar));
+    // Новый кадр — это то, что сейчас в редакторе: имя массива в проекции тоже меняется
+    currentFrameIndex = savedFrames.length - 1;
     syncCurrentCellFrames();
     renderSavedFrames();
     calculateMemoryUsage();
+    updateProjectionHeader();
     startCellAnimation(currentCellIndex);
     generateOutput();
   } else {
@@ -520,6 +566,8 @@ function updateEditingStatus() {
     );
     statusEl.hidden = false;
   }
+  // Номер показанного кадра меняет имя массива в режиме проекции
+  updateProjectionHeader();
 }
 
 function startEditingFrame(index) {
@@ -534,6 +582,8 @@ function startEditingFrame(index) {
 
 function stopEditingFrame() {
   if (editingFrameIndex === null) return;
+  // Редактор остаётся на этом кадре, поэтому и имя массива в проекции сохраняется
+  currentFrameIndex = editingFrameIndex;
   editingFrameIndex = null;
   updateEditingStatus();
   renderSavedFrames();
@@ -813,6 +863,7 @@ function buildWorkspaceState() {
     currentCellIndex,
     displayAnimations, // Анимации для всех конфигураций дисплея
     currentConfig, // Текущая конфигурация
+    projectionEnabled, // Режим проекции массива на сетку
     memoryPerChar,
     totalMemory,
   };
@@ -882,6 +933,8 @@ function applyWorkspaceState(state) {
 
   if (Number.isFinite(state.fps)) fps = Math.min(24, Math.max(1, state.fps));
   if (Array.isArray(state.savedFrames)) savedFrames = state.savedFrames;
+  projectionEnabled = state.projectionEnabled === true;
+  syncProjectionUi();
 
   const [cols, rows] = currentConfig.split('x').map(Number);
   // createLcdCells сбрасывает активную ячейку в 0 — индекс храним локально
@@ -1029,8 +1082,10 @@ $(document).ready(function () {
 
   // Пиксельная сетка нужна до привязки обработчиков и восстановления состояния
   generatePixelGrid(8, 5);
+  syncProjectionUi();
 
   clear();
+  $('#projection-toggle').click(toggleProjection);
   $('#clear').click(function () {
     showConfirmationAlert('confirm_clear', clear);
   });

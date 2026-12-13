@@ -175,7 +175,19 @@
                 <div class="workspace-main">
                   <!-- Пиксель-редактор -->
                   <section id="pixels" class="panel">
-                    <h2 data-i18n="pixels">Pixels</h2>
+                    <div class="pixels-header">
+                      <h2 data-i18n="pixels">Pixels</h2>
+                      <button
+                        id="projection-toggle"
+                        class="btn btn-primary btn-projection"
+                        type="button"
+                        aria-pressed="false"
+                        aria-label="Show frame bits"
+                        data-i18n-aria-label="projection_toggle"
+                      >
+                        0/1
+                      </button>
+                    </div>
                     <div id="pixel-grid"></div>
                     <div class="butContainer">
                       <button

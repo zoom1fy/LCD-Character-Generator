@@ -11,14 +11,14 @@ function checkSpecialPins(pinValue) {
 }
 
 // Первая строка объявления массива кадра — общий формат для скетча и проекции
-function frameArrayHeader(name) {
-  return `byte ${name}[8] = {`;
+function frameArrayHeader(name, progmem = false) {
+  return progmem ? `const byte ${name}[8] PROGMEM = {` : `byte ${name}[8] = {`;
 }
 
 // Массив кадра в том же виде, в каком он попадает в скетч
-function formatFrameArray(name, frame) {
+function formatFrameArray(name, frame, progmem = false) {
   const bytes = frame.map((row) => `0b${row.join('')}`);
-  return `${frameArrayHeader(name)}\n  ${bytes.join(',\n  ')}\n};`;
+  return `${frameArrayHeader(name, progmem)}\n  ${bytes.join(',\n  ')}\n};`;
 }
 
 // Функция генерации кода Arduino
@@ -34,7 +34,7 @@ function generateOutput() {
 
   // Кадры хранятся отдельными массивами, а по ним ходит массив указателей
   const framesDefs = frames
-    .map((frame, i) => formatFrameArray(`frame${i}`, frame))
+    .map((frame, i) => formatFrameArray(`frame${i}`, frame, progmemEnabled))
     .join('\n\n');
   const framePointers = frames.map((_, i) => `frame${i}`).join(', ');
 
@@ -55,19 +55,33 @@ function generateOutput() {
   const d6 = document.getElementById('D6Pin').value;
   const d7 = document.getElementById('D7Pin').value;
 
+  // Вариант с PROGMEM: кадры лежат во flash, а перед createChar() копируются в RAM
+  const frameStorage = progmemEnabled
+    ? `const byte* const frames[] PROGMEM = { ${framePointers} };
+const int frameCount = sizeof(frames) / sizeof(frames[0]);`
+    : `byte* frames[] = { ${framePointers} };
+const int frameCount = sizeof(frames) / sizeof(frames[0]);`;
+  const frameLoop = progmemEnabled
+    ? `  memcpy_P(frameBuffer, (PGM_P)pgm_read_word(&frames[frameIndex]), sizeof(frameBuffer));
+  lcd.createChar(SLOT, frameBuffer);`
+    : `  lcd.createChar(SLOT, frames[frameIndex]);`;
+  const frameBufferDecl = progmemEnabled ? 'byte frameBuffer[8];\n' : '';
+  const storageHint = progmemEnabled
+    ? ''
+    : `
+// Tip: to save RAM, add PROGMEM to the frame arrays
+// and copy each frame with memcpy_P() before lcd.createChar().`;
+
   // Формирование полного скетча Arduino: один слот CGRAM перезаписывается каждым кадром
   const sketch = `#include <LiquidCrystal.h>
 
 LiquidCrystal lcd(${rs}, ${en}, ${d4}, ${d5}, ${d6}, ${d7});
 
 const byte SLOT = 0;
-
-// Tip: to save RAM, add PROGMEM to the frame arrays
-// and copy each frame with memcpy_P() before lcd.createChar().
+${storageHint}
 ${framesDefs}
 
-byte* frames[] = { ${framePointers} };
-const int frameCount = sizeof(frames) / sizeof(frames[0]);
+${frameStorage}
 
 void setup() {
   lcd.begin(${cols}, ${rows});
@@ -75,9 +89,9 @@ void setup() {
 
 int frameIndex = 0;
 const int delayMs = 1000 / ${fps};
-
+${frameBufferDecl}
 void loop() {
-  lcd.createChar(SLOT, frames[frameIndex]);
+${frameLoop}
   lcd.setCursor(${colPos}, ${rowPos});
   lcd.write(SLOT);
   frameIndex = (frameIndex + 1) % frameCount;

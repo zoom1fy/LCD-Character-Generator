@@ -267,6 +267,8 @@ function updateAllPixels() {
 
 /*============ ПРОЕКЦИЯ МАССИВА КАДРА НА СЕТКУ ============*/
 let projectionEnabled = false;
+// Хранить массивы кадров в PROGMEM (опция генерации скетча)
+let progmemEnabled = false;
 
 // Кадр, который сейчас показан в редакторе: его номер и есть имя массива в скетче
 function displayedFrameIndex() {
@@ -279,7 +281,7 @@ function displayedFrameIndex() {
 function updateProjectionHeader() {
   const header = document.getElementById('array-header');
   if (!header) return;
-  header.textContent = frameArrayHeader(`frame${displayedFrameIndex()}`);
+  header.textContent = frameArrayHeader(`frame${displayedFrameIndex()}`, progmemEnabled);
 }
 
 // Синхронизирует разметку и переключатель с состоянием режима
@@ -295,6 +297,20 @@ function syncProjectionUi() {
 function toggleProjection() {
   projectionEnabled = !projectionEnabled;
   syncProjectionUi();
+  scheduleWorkspaceSave();
+}
+
+// Синхронизирует чекбокс PROGMEM с состоянием и перегенерирует скетч
+function syncProgmemUi() {
+  const toggle = document.getElementById('progmem-toggle');
+  if (toggle) toggle.checked = progmemEnabled;
+  updateProjectionHeader();
+}
+
+function setProgmemEnabled(enabled) {
+  progmemEnabled = Boolean(enabled);
+  syncProgmemUi();
+  generateOutput();
   scheduleWorkspaceSave();
 }
 
@@ -897,6 +913,7 @@ function buildWorkspaceState() {
     displayAnimations, // Анимации для всех конфигураций дисплея
     currentConfig, // Текущая конфигурация
     projectionEnabled, // Режим проекции массива на сетку
+    progmemEnabled, // Хранить массивы кадров в PROGMEM
   };
 }
 
@@ -966,6 +983,8 @@ function applyWorkspaceState(state) {
   if (Array.isArray(state.savedFrames)) savedFrames = state.savedFrames.slice(0, MAX_FRAMES);
   projectionEnabled = state.projectionEnabled === true;
   syncProjectionUi();
+  progmemEnabled = state.progmemEnabled === true;
+  syncProgmemUi();
 
   const [cols, rows] = currentConfig.split('x').map(Number);
   // createLcdCells сбрасывает активную ячейку в 0 — индекс храним локально
@@ -1117,7 +1136,11 @@ $(document).ready(function () {
   syncProjectionUi();
 
   clear();
+  syncProgmemUi();
   $('#projection-toggle').click(toggleProjection);
+  $('#progmem-toggle').on('change', function () {
+    setProgmemEnabled(this.checked);
+  });
   $('#clear').click(function () {
     showConfirmationAlert('confirm_clear', clear);
   });

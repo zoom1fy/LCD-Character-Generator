@@ -10,6 +10,17 @@ function checkSpecialPins(pinValue) {
   }
 }
 
+// Первая строка объявления массива кадра — общий формат для скетча и проекции
+function frameArrayHeader(name) {
+  return `byte ${name}[8] = {`;
+}
+
+// Массив кадра в том же виде, в каком он попадает в скетч
+function formatFrameArray(name, frame) {
+  const bytes = frame.map((row) => `0b${row.join('')}`);
+  return `${frameArrayHeader(name)}\n  ${bytes.join(',\n  ')}\n};`;
+}
+
 // Функция генерации кода Arduino
 function generateOutput() {
   const frames = cellAnimations[currentCellIndex] || [];
@@ -25,8 +36,7 @@ function generateOutput() {
   let customCharsDefs = '';
   let constDefs = '';
   frames.slice(0, 8).forEach((frame, i) => {
-    const bytes = frame.map((row) => `0b${row.join('')}`);
-    customCharsDefs += `byte customChar${i}[8] = {\n  ${bytes.join(',\n  ')}\n};\n\n`;
+    customCharsDefs += `${formatFrameArray(`customChar${i}`, frame)}\n\n`;
     constDefs += `const char FRAME${i} = ${i};\n`;
   });
 

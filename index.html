@@ -175,8 +175,29 @@
                 <div class="workspace-main">
                   <!-- Пиксель-редактор -->
                   <section id="pixels" class="panel">
-                    <h2 data-i18n="pixels">Pixels</h2>
-                    <div id="pixel-grid"></div>
+                    <div class="pixels-header">
+                      <h2 data-i18n="pixels">Pixels</h2>
+                      <button
+                        id="projection-toggle"
+                        class="switch"
+                        type="button"
+                        role="switch"
+                        aria-checked="false"
+                        aria-label="Show frame bits"
+                        data-i18n-aria-label="projection_toggle"
+                        data-i18n-title="projection_toggle"
+                      >
+                        <span class="switch-code" aria-hidden="true">0/1</span>
+                        <span class="switch-track" aria-hidden="true">
+                          <span class="switch-thumb"></span>
+                        </span>
+                      </button>
+                    </div>
+                    <div class="pixel-editor" id="pixel-editor">
+                      <div class="array-line" id="array-header" aria-hidden="true"></div>
+                      <div id="pixel-grid"></div>
+                      <div class="array-line" id="array-footer" aria-hidden="true">};</div>
+                    </div>
                     <div class="butContainer">
                       <button
                         id="clear"

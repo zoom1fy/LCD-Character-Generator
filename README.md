@@ -1,21 +1,41 @@
-# LCD Character Generator
+<p align="center">
+  <img src="assets/imgs/logo.png" width="120" alt="LCD Character Generator logo">
+</p>
 
-## Description
-LCD Character Generator is a web-based tool that allows you to create custom characters for HD44780 LCD modules. This tool provides a user-friendly interface to design and preview characters, generate Arduino code, and manage saved frames for animations.
+<h1 align="center">LCD Character Generator</h1>
+
+<p align="center">
+  <a href="https://github.com/zoom1fy/LCD-Character-Generator/releases/latest">
+    <img src="https://img.shields.io/github/v/release/zoom1fy/LCD-Character-Generator?style=flat-square&amp;label=release" alt="Latest release">
+  </a>
+  <a href="https://github.com/zoom1fy/LCD-Character-Generator/stargazers">
+    <img src="https://img.shields.io/github/stars/zoom1fy/LCD-Character-Generator?style=flat-square&amp;label=stars" alt="GitHub stars">
+  </a>
+  <a href="https://github.com/zoom1fy/LCD-Character-Generator/commits/main">
+    <img src="https://img.shields.io/github/last-commit/zoom1fy/LCD-Character-Generator/main?style=flat-square&amp;label=last%20commit" alt="Last commit">
+  </a>
+  <img src="https://img.shields.io/badge/license-GPL--3.0-blue?style=flat-square" alt="License GPL-3.0">
+</p>
+
+<p align="center">
+  <a href="#features">Features</a> ·
+  <a href="#acknowledgments">Acknowledgments</a> ·
+  <a href="README_ru.md">Русский</a>
+</p>
+
+A lightweight web tool for designing custom characters and frame-by-frame animations for HD44780 LCD displays. Draw pixels, preview them on a 16×2 or 20×4 screen, and copy ready-to-use Arduino code.
 
 ## Features
-- **Custom Character Design**: Create and edit custom characters using a pixel grid.
-- **Arduino Code Generation**: Automatically generate Arduino code for the custom characters.
-- **Frame Management**: Save, load, edit, duplicate, and delete frames for animations.
-- **Frame Editing**: Click a saved frame to edit it right in the pixel editor — changes are saved back to the frame automatically.
-- **Drag & Drop Reordering**: Reorder frames with clear visual feedback (drop indicator, frame numbers).
-- **Animation Control**: Play and stop animations with adjustable FPS.
-- **Memory Usage Tracking**: Monitor the memory usage of saved frames.
-- **Auto-save**: The workspace (pixel editor, frames, animations, FPS, display configuration) is automatically saved to the browser's localStorage and restored on page reload.
+
+- **Pixel editor** — draw characters on an 8×5 grid with invert and flip tools.
+- **Animation** — save, edit, reorder, duplicate, and delete frames; preview at adjustable FPS.
+- **Arduino code** — generates a sketch with a single CGRAM slot per animation and an optional PROGMEM mode.
+- **Memory estimate** — shows the approximate size of the current animation's frame arrays.
+- **Bit projection** — displays the current frame array around the pixel grid.
+- **Workspace** — auto-saves to localStorage and supports light/dark themes and English/Russian UI.
 
 ## Acknowledgments
-The project is based on the LCD character generator by Omer Kilic (`omerk`):
-https://github.com/omerk/lcdchargen
 
-## Page translations
-For a Russian version, see [README_ru.md](README_ru.md).
+Based on the LCD character generator by Omer Kilic ([omerk/lcdchargen](https://github.com/omerk/lcdchargen)).
+
+Russian version: [README_ru.md](README_ru.md)

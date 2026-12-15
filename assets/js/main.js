@@ -66,9 +66,7 @@ applyTheme(storedTheme() ?? systemTheme());
 function applyTranslations() {
   document.querySelectorAll('[data-i18n]').forEach((element) => {
     const key = element.getAttribute('data-i18n');
-    if (key === 'remaining_memory') {
-      element.textContent = translations[userLang][key].replace('{0}', remainingMemory);
-    } else if (key === 'editing_frame') {
+    if (key === 'editing_frame') {
       element.textContent = translations[userLang].editing_frame.replace(
         '{0}',
         editingFrameIndex === null ? '' : editingFrameIndex + 1
@@ -86,6 +84,10 @@ function applyTranslations() {
   document.querySelectorAll('[data-i18n-title]').forEach((element) => {
     const key = element.getAttribute('data-i18n-title');
     element.setAttribute('title', translations[userLang][key]);
+  });
+  document.querySelectorAll('[data-i18n-tooltip]').forEach((element) => {
+    const key = element.getAttribute('data-i18n-tooltip');
+    element.setAttribute('data-tooltip', translations[userLang][key]);
   });
 
   // Динамические подписи пикселей и ячеек LCD
@@ -139,6 +141,7 @@ document.querySelectorAll('.dropdown-item[data-lang]').forEach((item) => {
     generateOutput();
     // Перерисовываем динамические подписи (список кадров) на новом языке
     renderSavedFrames();
+    calculateMemoryUsage();
 
     // Закрываем дропдаун после выбора
     const toggle = item.closest('.dropdown').querySelector('.dropdown-toggle');
@@ -155,10 +158,6 @@ let currentCellIndex = 0;
 let cellAnimations = Array.from({ length: 32 }, () => []);
 let displayAnimations = {}; // Объект для хранения анимаций по конфигурациям
 let currentConfig; // Текущая конфигурация дисплея (например, "16x2")
-
-const memoryPerChar = 40;
-const totalMemory = 320;
-let remainingMemory = totalMemory; // Оставшаяся память для отображения в интерфейсе
 
 // Жёсткий лимит кадров и мягкий порог длинной анимации
 const MAX_FRAMES = 128;
@@ -201,13 +200,23 @@ function generatePixelGrid(rows = 8, cols = 5) {
   }
 }
 
-/*============ ФУНКЦИЯ ДЛЯ ВЫЧИСЛЕНИЯ ИСПОЛЬЗУЕМОЙ ПАМЯТИ ============*/
+/*============ ОБЪЁМ ДАННЫХ КАДРОВ ============*/
+function formatApproxBytes(bytes) {
+  return translations[userLang].approx_bytes.replace('{0}', bytes);
+}
+
+// Показывает объём кадров активной анимации: оценка только по массивам кадров
+// (8 байт на кадр), без остальной программы и служебных расходов.
 function calculateMemoryUsage() {
-  const usedMemory = savedFrames.length * memoryPerChar;
-  remainingMemory = totalMemory - usedMemory;
-  document.getElementById('memory-status').textContent = translations[
-    userLang
-  ].remaining_memory.replace('{0}', remainingMemory);
+  const statusEl = document.getElementById('memory-status');
+  if (!statusEl) return;
+  const frameCount = savedFrames.length;
+  statusEl.textContent =
+    frameCount === 0
+      ? translations[userLang].frames_memory_zero
+      : translations[userLang].frames_memory
+          .replace('{0}', frameCount)
+          .replace('{1}', formatApproxBytes(frameCount * BYTES_PER_FRAME));
 }
 
 /*============ ОБРАБОТЧИКИ СОБЫТИЙ И ИЗМЕНЕНИЯ FPS ============*/
@@ -888,8 +897,6 @@ function buildWorkspaceState() {
     displayAnimations, // Анимации для всех конфигураций дисплея
     currentConfig, // Текущая конфигурация
     projectionEnabled, // Режим проекции массива на сетку
-    memoryPerChar,
-    totalMemory,
   };
 }
 

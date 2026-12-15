@@ -288,11 +288,21 @@
                     <div class="saved-frames" id="savedFrames">
                       <div class="saved-frames-header">
                         <h3 data-i18n="saved_frames"></h3>
-                        <span id="memory-status" data-i18n="remaining_memory">
-                          Оставшаяся память: 320 байт
-                        </span>
+                        <div class="saved-frames-meta">
+                          <span id="memory-status"></span>
+                          <span
+                            class="frames-info"
+                            id="frames-hint"
+                            tabindex="0"
+                            role="img"
+                            aria-label="Click a frame to edit it. Drag frames to reorder. Right-click a frame for options."
+                            data-i18n-aria-label="frames_hint"
+                            data-tooltip="Click a frame to edit it. Drag frames to reorder. Right-click a frame for options."
+                            data-i18n-tooltip="frames_hint"
+                            >i</span
+                          >
+                        </div>
                       </div>
-                      <p class="frames-hint" id="frames-hint" data-i18n="frames_hint"></p>
                       <!-- Статус редактирования кадра -->
                       <div id="editing-status" class="editing-status" hidden aria-live="polite">
                         <i class="bi bi-pencil-square editing-status-icon" aria-hidden="true"></i>

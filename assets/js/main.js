@@ -160,6 +160,11 @@ const memoryPerChar = 40;
 const totalMemory = 320;
 let remainingMemory = totalMemory; // Оставшаяся память для отображения в интерфейсе
 
+// Жёсткий лимит кадров и мягкий порог длинной анимации
+const MAX_FRAMES = 128;
+const FRAME_WARNING_THRESHOLD = 64;
+const BYTES_PER_FRAME = 8;
+
 function generatePixelGrid(rows = 8, cols = 5) {
   const gridContainer = document.getElementById('pixel-grid');
   gridContainer.replaceChildren(); // Очищаем контейнер
@@ -265,7 +270,7 @@ function displayedFrameIndex() {
 function updateProjectionHeader() {
   const header = document.getElementById('array-header');
   if (!header) return;
-  header.textContent = frameArrayHeader(`customChar${displayedFrameIndex()}`);
+  header.textContent = frameArrayHeader(`frame${displayedFrameIndex()}`);
 }
 
 // Синхронизирует разметку и переключатель с состоянием режима
@@ -324,19 +329,19 @@ function syncCurrentCellFrames() {
 }
 
 function saveFrame() {
-  if (savedFrames.length * memoryPerChar < totalMemory) {
-    savedFrames.push(clone(customchar));
-    // Новый кадр — это то, что сейчас в редакторе: имя массива в проекции тоже меняется
-    currentFrameIndex = savedFrames.length - 1;
-    syncCurrentCellFrames();
-    renderSavedFrames();
-    calculateMemoryUsage();
-    updateProjectionHeader();
-    startCellAnimation(currentCellIndex);
-    generateOutput();
-  } else {
-    showErrorAlert('error_no_space');
+  if (savedFrames.length >= MAX_FRAMES) {
+    showErrorAlert('error_max_frames');
+    return;
   }
+  savedFrames.push(clone(customchar));
+  // Новый кадр — это то, что сейчас в редакторе: имя массива в проекции тоже меняется
+  currentFrameIndex = savedFrames.length - 1;
+  syncCurrentCellFrames();
+  renderSavedFrames();
+  calculateMemoryUsage();
+  updateProjectionHeader();
+  startCellAnimation(currentCellIndex);
+  generateOutput();
 }
 
 /* Рисует кадр на канвасе миниатюры в цветах текущей темы */
@@ -353,6 +358,19 @@ function drawFrameToCanvas(canvas, frame) {
   });
 }
 
+// Неблокирующее предупреждение о длинной анимации
+function updateLongAnimationWarning() {
+  const warningEl = document.getElementById('frames-warning');
+  if (!warningEl) return;
+  const isLong = savedFrames.length >= FRAME_WARNING_THRESHOLD;
+  warningEl.hidden = !isLong;
+  warningEl.textContent = isLong
+    ? translations[userLang].long_animation_warning
+        .replace('{0}', savedFrames.length)
+        .replace('{1}', savedFrames.length * BYTES_PER_FRAME)
+    : '';
+}
+
 function renderSavedFrames() {
   // Перерисовка не должна выбрасывать фокус из списка кадров
   const focusedFrame = document.activeElement?.closest?.('.frame-wrapper');
@@ -361,6 +379,7 @@ function renderSavedFrames() {
   // Очищаем только контейнер кадров, не трогая заголовок
   removeDropIndicator();
   framesContainerEl.replaceChildren();
+  updateLongAnimationWarning();
 
   if (savedFrames.length === 0) {
     const empty = document.createElement('div');
@@ -639,20 +658,20 @@ function deleteFrame(index) {
 }
 
 function duplicateFrame(index) {
-  if (savedFrames.length * memoryPerChar < totalMemory) {
-    const frame = savedFrames[index];
-    savedFrames.splice(index, 0, clone(frame));
-    // Дубликат вставляется до редактируемого кадра — сдвигаем его индекс
-    if (editingFrameIndex !== null && index <= editingFrameIndex) {
-      editingFrameIndex++;
-      updateEditingStatus();
-    }
-    syncCurrentCellFrames();
-    renderSavedFrames();
-    calculateMemoryUsage();
-  } else {
-    showErrorAlert('error_no_space');
+  if (savedFrames.length >= MAX_FRAMES) {
+    showErrorAlert('error_max_frames');
+    return;
   }
+  const frame = savedFrames[index];
+  savedFrames.splice(index, 0, clone(frame));
+  // Дубликат вставляется до редактируемого кадра — сдвигаем его индекс
+  if (editingFrameIndex !== null && index <= editingFrameIndex) {
+    editingFrameIndex++;
+    updateEditingStatus();
+  }
+  syncCurrentCellFrames();
+  renderSavedFrames();
+  calculateMemoryUsage();
 }
 
 // Иконки контекстного меню с цветом текущей темы
@@ -937,7 +956,7 @@ function applyWorkspaceState(state) {
   }
 
   if (Number.isFinite(state.fps)) fps = Math.min(24, Math.max(1, state.fps));
-  if (Array.isArray(state.savedFrames)) savedFrames = state.savedFrames;
+  if (Array.isArray(state.savedFrames)) savedFrames = state.savedFrames.slice(0, MAX_FRAMES);
   projectionEnabled = state.projectionEnabled === true;
   syncProjectionUi();
 

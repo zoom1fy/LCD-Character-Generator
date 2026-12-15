@@ -32,13 +32,11 @@ function generateOutput() {
     return;
   }
 
-  // Генерация определений пользовательских символов и констант (до 8 кадров)
-  let customCharsDefs = '';
-  let constDefs = '';
-  frames.slice(0, 8).forEach((frame, i) => {
-    customCharsDefs += `${formatFrameArray(`customChar${i}`, frame)}\n\n`;
-    constDefs += `const char FRAME${i} = ${i};\n`;
-  });
+  // Кадры хранятся отдельными массивами, а по ним ходит массив указателей
+  const framesDefs = frames
+    .map((frame, i) => formatFrameArray(`frame${i}`, frame))
+    .join('\n\n');
+  const framePointers = frames.map((_, i) => `frame${i}`).join(', ');
 
   // Получение размеров LCD из текущей конфигурации
   const [colsStr, rowsStr] = currentConfig.split('x');
@@ -57,29 +55,32 @@ function generateOutput() {
   const d6 = document.getElementById('D6Pin').value;
   const d7 = document.getElementById('D7Pin').value;
 
-  // Формирование полного скетча Arduino
+  // Формирование полного скетча Arduino: один слот CGRAM перезаписывается каждым кадром
   const sketch = `#include <LiquidCrystal.h>
 
 LiquidCrystal lcd(${rs}, ${en}, ${d4}, ${d5}, ${d6}, ${d7});
 
-${constDefs}
-${customCharsDefs}
+const byte SLOT = 0;
+
+// Tip: to save RAM, add PROGMEM to the frame arrays
+// and copy each frame with memcpy_P() before lcd.createChar().
+${framesDefs}
+
+byte* frames[] = { ${framePointers} };
+const int frameCount = sizeof(frames) / sizeof(frames[0]);
+
 void setup() {
   lcd.begin(${cols}, ${rows});
-  ${frames
-    .slice(0, 8)
-    .map((_, i) => `lcd.createChar(FRAME${i}, customChar${i});`)
-    .join('\n  ')}
 }
 
 int frameIndex = 0;
-const int numFrames = ${Math.min(frames.length, 8)};
 const int delayMs = 1000 / ${fps};
 
 void loop() {
+  lcd.createChar(SLOT, frames[frameIndex]);
   lcd.setCursor(${colPos}, ${rowPos});
-  lcd.write(${frames.length > 1 ? 'frameIndex' : 'FRAME0'});
-  frameIndex = (frameIndex + 1) % numFrames;
+  lcd.write(SLOT);
+  frameIndex = (frameIndex + 1) % frameCount;
   delay(delayMs);
 }`;
 
@@ -87,7 +88,7 @@ void loop() {
   const block = document.getElementById('codeArduino');
   block.textContent = sketch;
   hljs.highlightElement(block);
-  document.getElementById('codeChar').value = customCharsDefs;
+  document.getElementById('codeChar').value = framesDefs;
 }
 
 // Привязка обработчиков событий к полям ввода пинов

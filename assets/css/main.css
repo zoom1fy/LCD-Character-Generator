@@ -692,6 +692,16 @@ pre {
     color: var(--color-secondary-text);
 }
 
+.frames-warning {
+    margin-top: 8px;
+    padding: 8px 10px;
+    border: 1px solid var(--color-btn-warning);
+    border-radius: 6px;
+    background-color: rgba(255, 193, 7, 0.15);
+    color: var(--text-color);
+    font-size: 13px;
+}
+
 .frames-container {
     display: flex;
     flex-direction: row !important;

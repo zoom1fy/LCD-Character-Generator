@@ -29,7 +29,9 @@ const translations = {
     license: 'Licensed under GNU GPL v3 or later',
     copyright: 'Copyright:',
     confirm_clear: 'Do you really want to clear the frame?',
-    error_no_space: 'There is not enough space to save the new frame',
+    long_animation_warning:
+      'Long animation: {0} frames · ≈{1} bytes. Make sure your board has enough memory for it.',
+    error_max_frames: 'Frame limit reached: maximum 128 frames',
     error_load: 'Something went wrong...',
     duplicate: 'Duplicate',
     delete: 'Delete',
@@ -101,7 +103,9 @@ const translations = {
     license: 'Лицензировано под GNU GPL v3 или новее',
     copyright: 'Авторское право:',
     confirm_clear: 'Вы действительно хотите очистить кадр?',
-    error_no_space: 'Недостаточно места для сохранения нового кадра',
+    long_animation_warning:
+      'Анимация длинная: {0} кадров · ≈{1} байт. Проверьте, что столько памяти есть на вашей плате.',
+    error_max_frames: 'Достигнут лимит: максимум 128 кадров',
     error_load: 'Что-то пошло не так...',
     duplicate: 'Дублировать',
     delete: 'Удалить',

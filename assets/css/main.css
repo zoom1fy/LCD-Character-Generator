@@ -3,13 +3,13 @@
    ========================================================================== */
 :root {
     color-scheme: light dark;
-    --background-color: #f5f5f5;
-    --text-color: black;
+    --background-color: #eef2f6;
+    --text-color: #1f2937;
     --color-off: #5EFB6E;
     --color-on: #484848;
     --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
-    --color-border: #ccc;
-    --color-secondary-text: #495057;
+    --color-border: #d5dbe3;
+    --color-secondary-text: #52606d;
     --color-btn-danger: #dc3545;
     --color-btn-danger-hover: #c82333;
     --color-btn-warning: #ffc107;
@@ -18,37 +18,49 @@
     --color-btn-primary-hover: #0056b3;
     --color-btn-focus: rgba(0, 105, 217, 0.5);
     --color-focus: #0056b3;
-    --color-saved-frames-border: #ced4da;
+    --color-saved-frames-border: #dde3ea;
     --color-saved-frames-bg: #ffffff;
-    --color-saved-frames-shadow: rgba(0, 0, 0, 0.1);
-    --color-saved-frame-border: #ced4da;
-    --color-controls-border: #ced4da;
+    --color-saved-frames-shadow: rgba(15, 23, 42, 0.07);
+    --color-saved-frame-border: #d5dbe3;
+    --color-controls-border: #dde3ea;
     --color-controls-bg: #ffffff;
-    --color-controls-shadow: rgba(0, 0, 0, 0.1);
+    --color-controls-shadow: rgba(15, 23, 42, 0.07);
     --color-lcd-display-bg: #324d22;
     --color-lcd-cell-bg: #5f9341;
     --color-lcd-cell-active-border: #00ff04;
     --color-bookmark-button-bg: #0069d9;
     --color-bookmark-button-open-bg: #c82333;
-    --color-bookmark-button-shadow: rgba(0, 0, 0, 0.3);
-    --color-pdf-panel-bg: white;
-    --color-pdf-panel-shadow: rgba(0, 0, 0, 0.3);
-    --color-select-border: #ccc;
-    --color-select-bg: #f9f9f9;
-    --color-select-color: #333;
+    --color-bookmark-button-shadow: rgba(15, 23, 42, 0.25);
+    --color-pdf-panel-bg: #ffffff;
+    --color-pdf-panel-shadow: rgba(15, 23, 42, 0.25);
+    --color-select-border: #cbd3dc;
+    --color-select-bg: #ffffff;
+    --color-select-color: #1f2937;
     --color-select-focus-border: #0069d9;
-    --color-option-bg: #fff;
-    --color-option-color: #333;
+    --color-option-bg: #ffffff;
+    --color-option-color: #1f2937;
+    /* Шапка и подвал */
+    --color-navbar-bg: #ffffff;
+    --color-navbar-border: #dde3ea;
+    --color-navbar-shadow: rgba(15, 23, 42, 0.06);
+    --color-navbar-text: #1f2937;
+    --color-navbar-muted: #52606d;
+    --color-navbar-toggler-border: #d5dbe3;
+    --navbar-toggler-icon: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 30 30"><path stroke="%231f2937" stroke-linecap="round" stroke-miterlimit="10" stroke-width="2" d="M4 7h22M4 15h22M4 23h22"/></svg>');
+    --color-footer-bg: #ffffff;
+    --color-footer-border: #dde3ea;
+    --color-footer-text: #1f2937;
+    --color-copyright-bg: #f6f8fa;
     /* Стрелка выпадающего списка */
-    --select-arrow: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 6"><path fill="%23333" d="M0 0l5 5 5-5z"/></svg>');
+    --select-arrow: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 6"><path fill="%231f2937" d="M0 0l5 5 5-5z"/></svg>');
     /* Контекстное меню */
     --color-context-menu-bg: #ffffff;
-    --color-context-menu-hover: #f5f5f5;
-    --color-context-menu-divider: #eeeeee;
-    --color-context-menu-shadow: rgba(0, 0, 0, 0.15);
+    --color-context-menu-hover: #f1f5f9;
+    --color-context-menu-divider: #e5eaf0;
+    --color-context-menu-shadow: rgba(15, 23, 42, 0.15);
     /* Блоки с кодом */
-    --color-code-bg: #f6f8fa;
-    --color-code-border: #ced4da;
+    --color-code-bg: #f8fafc;
+    --color-code-border: #dde3ea;
 }
 
 /* meta[name="color-scheme"] — источник истины для нативных контролов.
@@ -84,6 +96,18 @@
     --color-pdf-panel-shadow: rgba(0, 0, 0, 0.6);
     --color-option-bg: #2a2a2a;
     --color-option-color: #f0f0f0;
+    /* Шапка и подвал */
+    --color-navbar-bg: #212529;
+    --color-navbar-border: #212529;
+    --color-navbar-shadow: transparent;
+    --color-navbar-text: #ffffff;
+    --color-navbar-muted: rgba(255, 255, 255, 0.55);
+    --color-navbar-toggler-border: rgba(255, 255, 255, 0.1);
+    --navbar-toggler-icon: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 30 30"><path stroke="rgba%28255,%20255,%20255,%200.55%29" stroke-linecap="round" stroke-miterlimit="10" stroke-width="2" d="M4 7h22M4 15h22M4 23h22"/></svg>');
+    --color-footer-bg: #212529;
+    --color-footer-border: transparent;
+    --color-footer-text: #ffffff;
+    --color-copyright-bg: rgba(0, 0, 0, 0.05);
     /* Стрелка выпадающего списка */
     --select-arrow: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 6"><path fill="%23e0e0e0" d="M0 0l5 5 5-5z"/></svg>');
     /* Контекстное меню */
@@ -106,6 +130,36 @@ body {
     flex-direction: column;
     min-height: 100vh;
     min-height: 100dvh;
+}
+
+/* Шапка и подвал следуют выбранной теме, а не остаются тёмными в светлой */
+.navbar.bg-dark {
+    background-color: var(--color-navbar-bg) !important;
+    border-bottom: 1px solid var(--color-navbar-border);
+    box-shadow: 0 1px 3px var(--color-navbar-shadow);
+    transition: background-color 0.5s, border-color 0.5s, box-shadow 0.5s;
+}
+
+.navbar.navbar-dark {
+    --bs-navbar-color: var(--color-navbar-muted);
+    --bs-navbar-hover-color: var(--color-navbar-text);
+    --bs-navbar-disabled-color: var(--color-navbar-muted);
+    --bs-navbar-active-color: var(--color-navbar-text);
+    --bs-navbar-brand-color: var(--color-navbar-text);
+    --bs-navbar-brand-hover-color: var(--color-navbar-text);
+    --bs-navbar-toggler-border-color: var(--color-navbar-toggler-border);
+    --bs-navbar-toggler-icon-bg: var(--navbar-toggler-icon);
+}
+
+[data-theme="light"] .navbar .btn-outline-light {
+    --bs-btn-color: #1f2937;
+    --bs-btn-border-color: #cbd3dc;
+    --bs-btn-hover-color: #1f2937;
+    --bs-btn-hover-bg: #eef2f6;
+    --bs-btn-hover-border-color: #b8c2cc;
+    --bs-btn-active-color: #1f2937;
+    --bs-btn-active-bg: #e2e8f0;
+    --bs-btn-active-border-color: #b8c2cc;
 }
 
 main#main {
@@ -1080,23 +1134,33 @@ option {
     color: var(--color-option-color);
 }
 
-footer {
+footer,
+footer.bg-dark {
     position: relative;
     z-index: 10;
     width: 100%;
     margin-top: 50px;
     padding: 20px 0;
     flex-shrink: 0;
+    background-color: var(--color-footer-bg) !important;
+    border-top: 1px solid var(--color-footer-border);
+    color: var(--color-footer-text);
+    transition: background-color 0.5s, border-color 0.5s, color 0.5s;
 }
 
 footer a,
 footer p {
-    color: #ffffff;
+    color: var(--color-footer-text);
+}
+
+footer a:hover {
+    color: var(--color-focus);
 }
 
 .copyright-bar {
-    background-color: rgba(0, 0, 0, 0.05);
-    color: #ffffff;
+    background-color: var(--color-copyright-bg);
+    color: var(--color-footer-text);
+    transition: background-color 0.5s, color 0.5s;
 }
 
 /* ==========================================================================
@@ -1399,5 +1463,12 @@ footer p {
     #preloader.hidden {
         filter: none;
         transform: none;
+    }
+
+    .navbar.bg-dark,
+    footer,
+    footer.bg-dark,
+    .copyright-bar {
+        transition: none;
     }
 }

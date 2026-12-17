@@ -112,10 +112,6 @@ function applyTranslations() {
   if (animationInterval) {
     document.getElementById('play-animation').textContent = translations[userLang].stop_animation;
   }
-  const characterTableBtn = document.getElementById('toggle-character-table-button');
-  if (characterTableBtn?.hasAttribute('data-status')) {
-    characterTableBtn.textContent = translations[userLang].close;
-  }
   updateLanguageDropdown();
   if (typeof refreshCharacterTable === 'function') refreshCharacterTable();
 }

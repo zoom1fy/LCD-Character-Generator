@@ -360,28 +360,21 @@ function setCharacterTablePanelOpen(open) {
   const panel = document.getElementById('character-table-panel');
   const button = document.getElementById('toggle-character-table-button');
   if (!panel || !button) return;
+  const closedLabel = button.querySelector('.bookmark-button-label-closed');
+  const openLabel = button.querySelector('.bookmark-button-label-open');
   panel.classList.toggle('open', open);
   panel.inert = !open;
   button.classList.toggle('open', open);
   button.setAttribute('aria-expanded', String(open));
-  if (open) {
-    button.setAttribute('data-status', 'active');
-    button.textContent = translations[userLang].close;
-  } else {
-    button.removeAttribute('data-status');
-    button.textContent = translations[userLang].symbols_table;
-  }
+  if (open) button.setAttribute('data-status', 'active');
+  else button.removeAttribute('data-status');
+  if (closedLabel) closedLabel.setAttribute('aria-hidden', String(open));
+  if (openLabel) openLabel.setAttribute('aria-hidden', String(!open));
 }
 
 // Redraw labels and canvases after a language or theme change.
 function refreshCharacterTable() {
   if (!characterTableInitialized) return;
-  const button = document.getElementById('toggle-character-table-button');
-  if (button) {
-    button.textContent = button.hasAttribute('data-status')
-      ? translations[userLang].close
-      : translations[userLang].symbols_table;
-  }
   updateCharacterTableControls();
   if (currentDisplayMode === 'table') renderCharacterTable();
 }

@@ -359,9 +359,21 @@
                 type="button"
                 aria-controls="character-table-panel"
                 aria-expanded="false"
-                data-i18n="symbols_table"
               >
-                Symbols table
+                <span class="bookmark-button-icon" aria-hidden="true">
+                  <i class="bi bi-x-lg"></i>
+                </span>
+                <span
+                  class="bookmark-button-label bookmark-button-label-closed"
+                  data-i18n="symbols_table"
+                  >Symbols table</span
+                >
+                <span
+                  class="bookmark-button-label bookmark-button-label-open"
+                  data-i18n="close"
+                  aria-hidden="true"
+                  >Close</span
+                >
               </button>
 
               <!-- Interactive character table side panel -->

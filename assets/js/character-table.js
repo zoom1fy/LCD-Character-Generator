@@ -45,6 +45,46 @@ function currentCharacterTable() {
   return CHARACTER_TABLES[currentCharacterTableId];
 }
 
+// Convert a source-table bitmap to the 8x5 pixel editor grid.
+function characterBitmapToEditorGrid(bitmap, sourceRows) {
+  const source = parseCharacterRows(bitmap, sourceRows);
+  const grid = Array.from({ length: 8 }, () => Array(5).fill(0));
+  const occupiedRows = [];
+  source.forEach((value, index) => {
+    if (value) occupiedRows.push(index);
+  });
+  if (occupiedRows.length === 0) return grid;
+
+  const minRow = occupiedRows[0];
+  const maxRow = occupiedRows[occupiedRows.length - 1];
+  const span = maxRow - minRow + 1;
+
+  const copyRow = (sourceRow, targetRow) => {
+    if (targetRow < 0 || targetRow > 7) return;
+    const value = source[sourceRow];
+    for (let col = 0; col < 5; col++) {
+      grid[targetRow][col] = (value >> (4 - col)) & 1;
+    }
+  };
+
+  if (sourceRows > 8 && maxRow > 7 && span > 8) {
+    // 10-row patterns (for example the full block) are resampled into 8 rows.
+    for (let targetRow = 0; targetRow < 8; targetRow++) {
+      const sourceRow = minRow + Math.round((targetRow * (span - 1)) / 7);
+      copyRow(sourceRow, targetRow);
+    }
+  } else {
+    // Keep the source alignment. A glyph pushed below the 8-row cell is moved
+    // up so its bottom row ends at row 7.
+    const shift = sourceRows > 8 && maxRow > 7 ? maxRow - 7 : 0;
+    for (let sourceRow = minRow; sourceRow <= maxRow; sourceRow++) {
+      copyRow(sourceRow, sourceRow - shift);
+    }
+  }
+
+  return grid;
+}
+
 function drawCharacterGlyph(canvas, bitmap, rowsCount, scale, showGrid = false) {
   const ctx = canvas.getContext('2d');
   canvas.width = 5 * scale;
@@ -133,6 +173,12 @@ function ensureSelectedCharacterAvailable() {
 function updateCharacterCellTabStops() {
   characterCellButtons.forEach((button, code) => {
     button.tabIndex = code === tabbableCharacterCode ? 0 : -1;
+  });
+}
+
+function markSelectedCharacter() {
+  characterCellButtons.forEach((button, code) => {
+    button.classList.toggle('selected', code === selectedCharacterCode);
   });
 }
 
@@ -303,6 +349,13 @@ function renderCharacterTable() {
   updateCharacterPreview(selectedCharacterCode);
 }
 
+function loadCharacterFromTable(bitmap, sourceRows) {
+  if (animationInterval) stopAnimation();
+  customchar = characterBitmapToEditorGrid(bitmap, sourceRows);
+  updateAllPixels();
+  onEditorContentChanged();
+}
+
 function setCharacterTablePanelOpen(open) {
   const panel = document.getElementById('character-table-panel');
   const button = document.getElementById('toggle-character-table-button');
@@ -394,6 +447,25 @@ function initCharacterTable() {
     const code = Number(cell.dataset.code);
     tabbableCharacterCode = code;
     updateCharacterCellTabStops();
+    updateCharacterPreview(code);
+  });
+
+  container.addEventListener('click', (event) => {
+    const cell = event.target.closest?.('.character-cell');
+    if (!cell) return;
+    const code = Number(cell.dataset.code);
+    const table = currentCharacterTable();
+    const hex = characterCodeHex(code);
+    const bitmap = table.glyphs[hex];
+    if (!bitmap) {
+      updateCharacterPreview(code);
+      return;
+    }
+    selectedCharacterCode = code;
+    tabbableCharacterCode = code;
+    markSelectedCharacter();
+    updateCharacterCellTabStops();
+    loadCharacterFromTable(bitmap, table.rows);
     updateCharacterPreview(code);
   });
 

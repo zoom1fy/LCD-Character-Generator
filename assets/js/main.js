@@ -127,7 +127,7 @@ function updateLanguageDropdown() {
 
 function updateCopyrightYear() {
   const yearEl = document.getElementById('copyright-year');
-  if (yearEl) yearEl.textContent = `© ${new Date().getFullYear()}`;
+  if (yearEl) yearEl.textContent = `${new Date().getFullYear()}`;
 }
 
 // Обработчики выбора языка

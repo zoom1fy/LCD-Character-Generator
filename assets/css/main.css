@@ -50,7 +50,6 @@
     --color-footer-bg: #ffffff;
     --color-footer-border: #dde3ea;
     --color-footer-text: #1f2937;
-    --color-copyright-bg: #f6f8fa;
     /* Стрелка выпадающего списка */
     --select-arrow: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 6"><path fill="%231f2937" d="M0 0l5 5 5-5z"/></svg>');
     /* Контекстное меню */
@@ -107,7 +106,6 @@
     --color-footer-bg: #212529;
     --color-footer-border: transparent;
     --color-footer-text: #ffffff;
-    --color-copyright-bg: rgba(0, 0, 0, 0.05);
     /* Стрелка выпадающего списка */
     --select-arrow: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 6"><path fill="%23e0e0e0" d="M0 0l5 5 5-5z"/></svg>');
     /* Контекстное меню */
@@ -1218,9 +1216,8 @@ footer a:hover {
 }
 
 .copyright-bar {
-    background-color: var(--color-copyright-bg);
     color: var(--color-footer-text);
-    transition: background-color 0.5s, color 0.5s;
+    transition: color 0.5s;
 }
 
 /* ==========================================================================

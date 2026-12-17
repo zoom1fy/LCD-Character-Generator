@@ -29,8 +29,8 @@ const translations = {
     mt_20s4a: 'MT–20S4A',
     hd44780u: 'HD44780U',
     project_source: 'Project source on GitHub',
-    license: 'Licensed under GNU GPL v3 or later',
-    copyright: 'Copyright:',
+    license: 'Licensed under GNU GPL v3',
+    copyright: 'Copyright',
     confirm_clear: 'Do you really want to clear the frame?',
     long_animation_warning:
       'Long animation: {0} frames · ≈{1} bytes. Make sure your board has enough memory for it.',
@@ -106,8 +106,8 @@ const translations = {
     mt_20s4a: 'MT–20S4A',
     hd44780u: 'HD44780U',
     project_source: 'Исходный код проекта на GitHub',
-    license: 'Лицензировано под GNU GPL v3 или новее',
-    copyright: 'Авторское право:',
+    license: 'Лицензировано под GNU GPL v3',
+    copyright: 'Авторское право',
     confirm_clear: 'Вы действительно хотите очистить кадр?',
     long_animation_warning:
       'Анимация длинная: {0} кадров · ≈{1} байт. Проверьте, что столько памяти есть на вашей плате.',

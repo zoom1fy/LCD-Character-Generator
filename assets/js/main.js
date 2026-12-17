@@ -112,11 +112,8 @@ function applyTranslations() {
   if (animationInterval) {
     document.getElementById('play-animation').textContent = translations[userLang].stop_animation;
   }
-  const pdfBut = document.getElementById('toggle-pdf-button');
-  if (pdfBut.hasAttribute('data-status')) {
-    pdfBut.textContent = translations[userLang].close;
-  }
   updateLanguageDropdown();
+  if (typeof refreshCharacterTable === 'function') refreshCharacterTable();
 }
 
 // Обновление подписи текущего языка в дропдауне
@@ -1171,32 +1168,8 @@ $(document).ready(function () {
 
     createLcdCells(rows, cols);
   }
-});
 
-document.getElementById('toggle-pdf-button').addEventListener('click', function () {
-  const pdfPanel = document.getElementById('pdf-panel');
-  const pdfBut = document.getElementById('toggle-pdf-button');
-  if (pdfBut.hasAttribute('data-status')) {
-    pdfBut.removeAttribute('data-status');
-    pdfBut.setAttribute('aria-expanded', 'false');
-    pdfPanel.classList.remove('open');
-    pdfBut.classList.remove('open');
-    // Закрытая панель не должна оставаться в порядке Tab
-    pdfPanel.inert = true;
-    pdfBut.textContent = translations[userLang].symbols_table;
-  } else {
-    pdfBut.setAttribute('data-status', 'active');
-    pdfBut.setAttribute('aria-expanded', 'true');
-    pdfPanel.classList.add('open');
-    pdfBut.classList.add('open');
-    pdfPanel.inert = false;
-    pdfBut.textContent = translations[userLang].close;
-  }
-});
-
-document.getElementById('pdf-select').addEventListener('change', function () {
-  const selectedPdf = this.value;
-  document.getElementById('pdf-viewer').src = selectedPdf;
+  if (typeof initCharacterTable === 'function') initCharacterTable();
 });
 
 document.getElementById('save-state').addEventListener('click', saveStateToFile);
@@ -1218,8 +1191,9 @@ document.getElementById('load-state').addEventListener('change', function (event
 document.getElementById('theme-toggle').addEventListener('click', function () {
   toggleTheme();
   updateThemeToggleLabel();
-  // Перерисовываем миниатюры кадров в цветах новой темы
+  // Перерисовываем миниатюры кадров и таблицу символов в цветах новой темы
   renderSavedFrames();
+  if (typeof refreshCharacterTable === 'function') refreshCharacterTable();
 });
 
 // Системная тема сменилась (например, по расписанию ОС) — следуем ей,
@@ -1229,6 +1203,7 @@ themeMedia.addEventListener('change', () => {
   applyTheme(systemTheme());
   updateThemeToggleLabel();
   renderSavedFrames();
+  if (typeof refreshCharacterTable === 'function') refreshCharacterTable();
 });
 
 // Тема изменена в другой вкладке
@@ -1237,6 +1212,7 @@ window.addEventListener('storage', (event) => {
   applyTheme(storedTheme() ?? systemTheme());
   updateThemeToggleLabel();
   renderSavedFrames();
+  if (typeof refreshCharacterTable === 'function') refreshCharacterTable();
 });
 
 /*============ СОБЫТИЯ КАДРОВ И РЕДАКТИРОВАНИЯ ============*/

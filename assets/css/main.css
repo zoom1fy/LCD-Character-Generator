@@ -290,7 +290,9 @@ main:focus-visible {
 #code textarea {
     flex: 1;
     min-height: 180px;
+    max-height: 280px;
     width: 100%;
+    overflow-y: auto;
 }
 
 pre {
@@ -1901,6 +1903,7 @@ footer a:hover {
 
     #code textarea {
         min-height: 160px;
+        max-height: 220px;
     }
 }
 

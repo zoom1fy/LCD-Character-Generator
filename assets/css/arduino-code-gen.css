@@ -20,27 +20,79 @@
     flex: 0 0 auto;
 }
 
+/* Шапка блока кода: визуально склеена с pre в единую «панель кода» */
 #tab-code .code-header {
     display: flex;
     align-items: center;
+    justify-content: space-between;
     gap: 10px;
-    margin-bottom: 10px;
+    margin-bottom: 0;
+    padding: 8px 12px 8px 16px;
+    background: var(--color-code-bg);
+    border: 1px solid var(--color-code-border);
+    border-bottom: 1px solid var(--color-code-border);
+    border-radius: 8px 8px 0 0;
+    transition: background-color 0.5s, border-color 0.5s;
+}
+
+#tab-code .code-header h3 {
+    margin: 0;
+    font-size: 15px;
+    letter-spacing: 0.02em;
+}
+
+#tab-code .code-header .btn {
+    flex: 0 0 auto;
+    font-size: 12px;
+    padding: 4px 10px;
 }
 
 #tab-code pre.code-arduino {
-    flex: 1 1 auto;
+    /* Не растягивается на пустое место: высота по контенту до max-height */
+    flex: 0 1 auto;
     margin: 0;
-    overflow-x: auto;
+    max-height: clamp(220px, 52vh, 440px);
+    overflow: auto;
+    overscroll-behavior: contain;
     background: var(--color-code-bg);
-    padding: 15px;
+    padding: 16px 18px;
     border: 1px solid var(--color-code-border);
-    border-radius: 0.25rem;
+    border-top: 0;
+    border-radius: 0 0 8px 8px;
     width: 100%;
     max-width: 100%;
     box-sizing: border-box;
+    font-family: var(--font-mono);
     font-size: 14px;
-    line-height: 1.5;
+    line-height: 1.55;
+    tab-size: 2;
+    /* Тонкий скроллбар в цветах темы */
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-code-border) var(--color-code-bg);
     transition: background-color 0.5s, border-color 0.5s;
+}
+
+#tab-code pre.code-arduino::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+}
+
+#tab-code pre.code-arduino::-webkit-scrollbar-track {
+    background: var(--color-code-bg);
+}
+
+#tab-code pre.code-arduino::-webkit-scrollbar-thumb {
+    background-color: var(--color-code-border);
+    border: 2px solid var(--color-code-bg);
+    border-radius: 999px;
+}
+
+#tab-code pre.code-arduino::-webkit-scrollbar-thumb:hover {
+    background-color: var(--color-secondary-text);
+}
+
+#tab-code pre.code-arduino::-webkit-scrollbar-corner {
+    background: var(--color-code-bg);
 }
 
 /* Фон задаёт pre */
@@ -48,8 +100,11 @@
     background: transparent;
 }
 
+/* Переносим длинные строки вместо горизонтального скролла */
 #tab-code pre.code-arduino code {
-    white-space: pre;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    word-break: break-word;
 }
 
 /* ==========================================================================
@@ -81,18 +136,18 @@
 
     #tab-code pre.code-arduino {
         font-size: 12px;
-        padding: 10px;
-        line-height: 1.4;
-        min-height: 200px;
-        /* Минимальная высота для видимости */
+        padding: 12px;
+        line-height: 1.5;
+        max-height: clamp(180px, 45vh, 300px);
     }
 
     #tab-code .code-header {
         gap: 8px;
+        padding: 6px 8px 6px 12px;
     }
 
     #tab-code .code-header h3 {
-        font-size: 16px;
+        font-size: 15px;
     }
 
     #tab-code .code-header .btn {

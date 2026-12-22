@@ -263,6 +263,16 @@ main:focus-visible {
     margin-bottom: 8px;
 }
 
+.pixels-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+#copy-frame-array-btn[hidden] {
+    display: none;
+}
+
 #pixels h2 {
     font-size: 1.1rem;
     margin: 0;

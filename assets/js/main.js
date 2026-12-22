@@ -288,6 +288,8 @@ function syncProjectionUi() {
   editor.classList.toggle('projection', projectionEnabled);
   const toggle = document.getElementById('projection-toggle');
   if (toggle) toggle.setAttribute('aria-checked', String(projectionEnabled));
+  const copyButton = document.getElementById('copy-frame-array-btn');
+  if (copyButton) copyButton.hidden = !projectionEnabled;
   updateProjectionHeader();
 }
 
@@ -295,6 +297,12 @@ function toggleProjection() {
   projectionEnabled = !projectionEnabled;
   syncProjectionUi();
   scheduleWorkspaceSave();
+}
+
+// Копирует массив текущего кадра в том же виде, в каком он показан в проекции
+function copyFrameArray() {
+  const arrayText = formatFrameArray(`frame${displayedFrameIndex()}`, customchar, progmemEnabled);
+  copyTextToClipboard(arrayText);
 }
 
 // Синхронизирует чекбокс PROGMEM с состоянием и перегенерирует скетч
@@ -1155,6 +1163,7 @@ $(document).ready(function () {
   $('#save-frame').click(saveFrame);
   $('#copy-char-btn').click(() => copyToClipboard('codeChar'));
   $('#copy-arduino-btn').click(() => copyToClipboard('codeArduino'));
+  $('#copy-frame-array-btn').click(copyFrameArray);
 
   /* Инициализация дисплея: восстановление или чистый лист (после clear) */
   if (!restoreWorkspaceState()) {
@@ -1236,7 +1245,10 @@ document.addEventListener('keydown', (event) => {
 async function copyToClipboard(elementId) {
   const element = document.getElementById(elementId);
   const textToCopy = element.tagName === 'TEXTAREA' ? element.value : element.textContent;
+  await copyTextToClipboard(textToCopy);
+}
 
+async function copyTextToClipboard(textToCopy) {
   let copied = false;
 
   // Clipboard API доступен только в защищённом контексте

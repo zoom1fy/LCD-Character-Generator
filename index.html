@@ -177,21 +177,36 @@
                   <section id="pixels" class="panel">
                     <div class="pixels-header">
                       <h2 data-i18n="pixels">Pixels</h2>
-                      <button
-                        id="projection-toggle"
-                        class="switch"
-                        type="button"
-                        role="switch"
-                        aria-checked="false"
-                        aria-label="Show frame bits"
-                        data-i18n-aria-label="projection_toggle"
-                        data-i18n-title="projection_toggle"
-                      >
-                        <span class="switch-code" aria-hidden="true">0/1</span>
-                        <span class="switch-track" aria-hidden="true">
-                          <span class="switch-thumb"></span>
-                        </span>
-                      </button>
+                      <div class="pixels-header-actions">
+                        <button
+                          id="copy-frame-array-btn"
+                          class="btn btn-sm btn-outline-secondary btn-copy"
+                          type="button"
+                          data-i18n="copy"
+                          aria-label="Copy frame array"
+                          data-i18n-aria-label="copy_frame_array"
+                          title="Copy frame array"
+                          data-i18n-title="copy_frame_array"
+                          hidden
+                        >
+                          COPY
+                        </button>
+                        <button
+                          id="projection-toggle"
+                          class="switch"
+                          type="button"
+                          role="switch"
+                          aria-checked="false"
+                          aria-label="Show frame bits"
+                          data-i18n-aria-label="projection_toggle"
+                          data-i18n-title="projection_toggle"
+                        >
+                          <span class="switch-code" aria-hidden="true">0/1</span>
+                          <span class="switch-track" aria-hidden="true">
+                            <span class="switch-thumb"></span>
+                          </span>
+                        </button>
+                      </div>
                     </div>
                     <div class="pixel-editor" id="pixel-editor">
                       <div class="array-line" id="array-header" aria-hidden="true"></div>

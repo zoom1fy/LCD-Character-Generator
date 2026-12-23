@@ -212,7 +212,7 @@ animations/
 
 - триггеры: `pull_request` и `push` в `main` по путям `animations/**`, `tools/validate-animations.mjs`, `tools/validate-animations.test.mjs`, `.github/workflows/validate-animations.yml`, а также `workflow_dispatch` для ручного запуска;
 - `permissions: contents: read`, `timeout-minutes: 10`, checkout с `persist-credentials: false`;
-- шаги: `actions/checkout@v4`, `actions/setup-node@v4` (Node 20), `node --test tools/validate-animations.test.mjs`, `node tools/validate-animations.mjs`.
+- шаги: `actions/checkout@v4`, `actions/setup-node@v4` (Node 20), `node tools/validate-animations.mjs` (сначала быстрая и понятная ошибка по каталогу), затем `node --test tools/validate-animations.test.mjs` с `if: always()` (чтобы тесты запускались и при ошибке валидатора).
 
 ### 3.5. Документация
 

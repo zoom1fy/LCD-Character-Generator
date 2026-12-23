@@ -2,7 +2,6 @@
   "schemaVersion": 1,
   "presets": [
     "battery-charging",
-    "ci-evil-xss",
     "ci-test-pulse",
     "coffee-steam",
     "ghost",

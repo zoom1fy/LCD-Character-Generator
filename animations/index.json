@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "presets": [
+    "battery-charging",
+    "coffee-steam",
+    "ghost",
+    "heartbeat",
+    "hourglass",
+    "ocean-wave",
+    "rain-cloud",
+    "rocket-launch",
+    "smiley-wink",
+    "space-invader",
+    "spinner",
+    "twinkling-star"
+  ]
+}

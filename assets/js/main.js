@@ -85,6 +85,10 @@ function applyTranslations() {
     const key = element.getAttribute('data-i18n-title');
     element.setAttribute('title', translations[userLang][key]);
   });
+  document.querySelectorAll('[data-i18n-placeholder]').forEach((element) => {
+    const key = element.getAttribute('data-i18n-placeholder');
+    element.setAttribute('placeholder', translations[userLang][key]);
+  });
   document.querySelectorAll('[data-i18n-tooltip]').forEach((element) => {
     const key = element.getAttribute('data-i18n-tooltip');
     element.setAttribute('data-tooltip', translations[userLang][key]);
@@ -114,6 +118,7 @@ function applyTranslations() {
   }
   updateLanguageDropdown();
   if (typeof refreshCharacterTable === 'function') refreshCharacterTable();
+  if (typeof refreshPresetLibrary === 'function') refreshPresetLibrary();
 }
 
 // Обновление подписи текущего языка в дропдауне
@@ -906,6 +911,54 @@ function stopAnimation() {
   document.getElementById('play-animation').textContent = translations[userLang].play_animation;
 }
 
+/*============ ПРЕСЕТЫ АНИМАЦИЙ ============*/
+// Контекст активной ячейки для панели пресетов
+function getActiveCellPresetContext() {
+  return {
+    config: currentConfig,
+    cellIndex: currentCellIndex,
+    cellCount: cellAnimations.length,
+    frameCount: savedFrames.length,
+    hasFrames: savedFrames.length > 0,
+    fps, // общий базовый FPS рабочего пространства (его же использует превью пресетов)
+  };
+}
+
+// Применяет нормализованный пресет к текущей активной ячейке.
+// Возвращает true при успехе, false при некорректных данных.
+function applyAnimationPreset(preset) {
+  if (!preset || typeof preset !== 'object') return false;
+  const frames = preset.frames;
+  if (!Array.isArray(frames) || frames.length === 0 || frames.length > MAX_FRAMES) return false;
+  const framesValid = frames.every(
+    (frame) =>
+      Array.isArray(frame) &&
+      frame.length === 8 &&
+      frame.every(
+        (row) =>
+          Array.isArray(row) &&
+          row.length === 5 &&
+          row.every((value) => value === 0 || value === 1)
+      )
+  );
+  if (!framesValid) return false;
+
+  // Воспроизведение и редактирование кадра несовместимы с заменой кадров
+  if (animationInterval) stopAnimation();
+  stopEditingFrame();
+
+  savedFrames = clone(frames);
+  currentFrameIndex = 0;
+
+  // FPS не трогаем: у всех пресетов общий базовый FPS рабочего пространства
+  syncCurrentCellFrames();
+  renderSavedFrames();
+  calculateMemoryUsage();
+  loadFrame(savedFrames[0]);
+  startCellAnimation(currentCellIndex);
+  return true;
+}
+
 /*============ СОХРАНЕНИЕ И ВОССТАНОВЛЕНИЕ РАБОЧЕГО ПРОСТРАНСТВА ============*/
 // Полное состояние рабочего пространства — единый формат для JSON-файла и автосохранения
 function buildWorkspaceState() {
@@ -1108,6 +1161,7 @@ function activateTab(tab, { focus = false } = {}) {
     panel.hidden = !selected;
   });
   if (focus) tab.focus();
+  if (typeof setPresetsTabActive === 'function') setPresetsTabActive(tab.id === 'presetsLink');
 }
 
 tabButtons.forEach((tab) => {
@@ -1179,6 +1233,7 @@ $(document).ready(function () {
   }
 
   if (typeof initCharacterTable === 'function') initCharacterTable();
+  if (typeof initPresetsSection === 'function') initPresetsSection();
 });
 
 document.getElementById('save-state').addEventListener('click', saveStateToFile);
@@ -1231,14 +1286,19 @@ framesContainerEl.addEventListener('drop', onFramesDrop);
 
 document.getElementById('stop-editing-btn').addEventListener('click', stopEditingFrame);
 
-// Esc — сначала закрывает контекстное меню, затем выходит из режима редактирования кадра
+// Esc — сначала закрывает контекстное меню, затем выходит из режима редактирования кадра.
+// Открытый Bootstrap-модал (например, подтверждение замены пресета) обрабатывает Esc сам:
+// не выходим из редактирования кадра под ним и не реагируем, когда вкладка редактора скрыта.
 document.addEventListener('keydown', (event) => {
   if (event.key !== 'Escape') return;
+  if (document.querySelector('.modal.show')) return;
   if (contextMenuEl) {
     event.preventDefault();
     closeContextMenu();
     return;
   }
+  const pixelTab = document.getElementById('tab-pixel');
+  if (pixelTab && !pixelTab.classList.contains('active')) return;
   stopEditingFrame();
 });
 

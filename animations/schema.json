@@ -1,0 +1,134 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/zoom1fy/LCD-Character-Generator/main/animations/schema.json",
+  "title": "LCD Character Generator animation preset",
+  "description": "Schema for a single animation preset file in the animations/ catalog. One file describes one 5x8 LCD animation. Playback FPS is not part of the preset: all presets use the workspace's shared LCD FPS.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "id",
+    "title",
+    "description",
+    "author",
+    "tags",
+    "frames"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "description": "Preset format version. Always 1.",
+      "type": "number",
+      "const": 1
+    },
+    "id": {
+      "description": "Unique lowercase kebab-case identifier; must match the file name <id>.json.",
+      "type": "string",
+      "minLength": 2,
+      "maxLength": 48,
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+    },
+    "title": {
+      "$ref": "#/$defs/localizedTitle"
+    },
+    "description": {
+      "$ref": "#/$defs/localizedDescription"
+    },
+    "author": {
+      "description": "Name or nickname of the preset author (1-60 characters). No angle brackets, control or invisible/bidi characters.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 60,
+      "pattern": "\\S",
+      "not": {
+        "pattern": "[<>\\u0000-\\u001F\\u007F-\\u009F\\u200B-\\u200F\\u2028-\\u202E\\u2060-\\u206F\\uFEFF]"
+      }
+    },
+    "tags": {
+      "description": "1-3 unique categories from the fixed tag list.",
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 3,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "enum": [
+          "symbols",
+          "faces",
+          "tech",
+          "motion",
+          "weather",
+          "nature",
+          "food",
+          "holiday"
+        ]
+      }
+    },
+    "frames": {
+      "description": "Animation frames, 2-128; at least two frames must be distinct. Each frame is 8 rows of 5 values (0 = off pixel, 1 = on pixel).",
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 128,
+      "items": {
+        "$ref": "#/$defs/frame"
+      }
+    }
+  },
+  "$defs": {
+    "localizedTitle": {
+      "description": "Localized title: locale keys such as en, ru, pt-BR; 'en' is required; values are 1-60 characters without angle brackets, control or invisible/bidi characters.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "en"
+      ],
+      "patternProperties": {
+        "^[a-z]{2}(?:-[A-Za-z]{2})?$": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60,
+          "pattern": "\\S",
+          "not": {
+            "pattern": "[<>\\u0000-\\u001F\\u007F-\\u009F\\u200B-\\u200F\\u2028-\\u202E\\u2060-\\u206F\\uFEFF]"
+          }
+        }
+      }
+    },
+    "localizedDescription": {
+      "description": "Localized description: locale keys such as en, ru, pt-BR; 'en' is required; values are 1-280 characters without angle brackets, control or invisible/bidi characters.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "en"
+      ],
+      "patternProperties": {
+        "^[a-z]{2}(?:-[A-Za-z]{2})?$": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 280,
+          "pattern": "\\S",
+          "not": {
+            "pattern": "[<>\\u0000-\\u001F\\u007F-\\u009F\\u200B-\\u200F\\u2028-\\u202E\\u2060-\\u206F\\uFEFF]"
+          }
+        }
+      }
+    },
+    "frame": {
+      "description": "A single animation frame: exactly 8 rows of exactly 5 values.",
+      "type": "array",
+      "minItems": 8,
+      "maxItems": 8,
+      "items": {
+        "type": "array",
+        "minItems": 5,
+        "maxItems": 5,
+        "items": {
+          "type": "integer",
+          "enum": [
+            0,
+            1
+          ]
+        }
+      }
+    }
+  }
+}

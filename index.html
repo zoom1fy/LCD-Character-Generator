@@ -39,6 +39,7 @@
     <link rel="stylesheet" href="./assets/css/theme-toggle-but.css" />
     <link rel="icon" type="image/png" href="./assets/imgs/logo.png" />
     <link rel="stylesheet" href="./assets/css/arduino-code-gen.css" />
+    <link rel="stylesheet" href="./assets/css/presets.css" />
   </head>
 
   <body>
@@ -89,6 +90,19 @@
                 aria-controls="tab-pixel"
               >
                 <span data-i18n="custom_character">Custom Character</span>
+              </button>
+            </li>
+            <li class="nav-item" role="presentation">
+              <button
+                type="button"
+                class="nav-link"
+                id="presetsLink"
+                role="tab"
+                aria-selected="false"
+                aria-controls="tab-presets"
+                tabindex="-1"
+              >
+                <span data-i18n="presets_tab">Presets</span>
               </button>
             </li>
             <li class="nav-item" role="presentation">
@@ -513,6 +527,96 @@
 
             </div>
 
+            <!-- Presets Tab -->
+            <div
+              class="tab-pane fade"
+              id="tab-presets"
+              role="tabpanel"
+              aria-labelledby="presetsLink"
+              hidden
+            >
+              <section
+                class="presets-section"
+                aria-label="Animation presets"
+                data-i18n-aria-label="presets_title"
+              >
+                <header class="presets-header">
+                  <a
+                    class="presets-contribute-link"
+                    href="https://github.com/zoom1fy/LCD-Character-Generator/tree/main/animations"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    <i class="bi bi-github" aria-hidden="true"></i>
+                    <span data-i18n="presets_contribute">Contribute a preset</span>
+                  </a>
+                </header>
+
+                <div class="presets-toolbar">
+                  <div class="presets-search">
+                    <label
+                      class="visually-hidden"
+                      for="presets-search"
+                      data-i18n="presets_search_label"
+                      >Search animation presets</label
+                    >
+                    <i class="bi bi-search presets-search-icon" aria-hidden="true"></i>
+                    <input
+                      class="presets-search-input"
+                      id="presets-search"
+                      type="search"
+                      autocomplete="off"
+                      placeholder="Search presets..."
+                      data-i18n-placeholder="presets_search_placeholder"
+                    />
+                    <button
+                      class="presets-search-clear"
+                      id="presets-search-clear"
+                      type="button"
+                      aria-label="Clear search"
+                      data-i18n-aria-label="presets_search_clear"
+                      hidden
+                    >
+                      <i class="bi bi-x-lg" aria-hidden="true"></i>
+                    </button>
+                  </div>
+                  <div
+                    class="presets-filters"
+                    id="presets-filters"
+                    role="group"
+                    aria-label="Preset categories"
+                    data-i18n-aria-label="presets_filter_group"
+                  ></div>
+                </div>
+
+                <div class="presets-layout">
+                  <div class="presets-gallery">
+                    <p
+                      class="presets-result-count"
+                      id="presets-result-count"
+                      role="status"
+                      aria-live="polite"
+                    ></p>
+                    <div class="presets-state" id="presets-state"></div>
+                    <div
+                      class="presets-grid"
+                      id="presets-grid"
+                      role="list"
+                      aria-label="Animation presets"
+                      data-i18n-aria-label="presets_title"
+                      aria-busy="false"
+                    ></div>
+                  </div>
+                  <aside
+                    class="preset-detail"
+                    id="preset-detail"
+                    aria-label="Selected preset"
+                    data-i18n-aria-label="preset_detail_label"
+                  ></aside>
+                </div>
+              </section>
+            </div>
+
             <!-- Arduino Code Tab -->
             <div
               class="tab-pane"
@@ -605,6 +709,7 @@
     <script src="./assets/js/lcd-display-controller.js"></script>
     <script src="./assets/js/arduino-code-gen.js"></script>
     <script src="./assets/js/character-table.js"></script>
+    <script src="./assets/js/presets.js"></script>
     <!-- Highlight.js скрипт -->
     <script src="./assets/js/auxiliary/highlight.min.js"></script>
   </body>

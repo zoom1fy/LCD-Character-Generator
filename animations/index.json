@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "presets": [
+    "battery-charging",
+    "candle-flame",
+    "cat",
+    "fish",
+    "flower-bloom",
+    "ghost",
+    "heartbeat",
+    "music-note",
+    "ocean-wave",
+    "pizza-slice",
+    "rain-cloud",
+    "rocket-launch",
+    "signal-bars",
+    "snowflake",
+    "space-invader",
+    "spinner",
+    "sunny",
+    "thunder-cloud",
+    "twinkling-star"
+  ]
+}

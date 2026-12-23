@@ -2,6 +2,7 @@
   "schemaVersion": 1,
   "presets": [
     "battery-charging",
+    "ci-test-pulse",
     "coffee-steam",
     "ghost",
     "heartbeat",

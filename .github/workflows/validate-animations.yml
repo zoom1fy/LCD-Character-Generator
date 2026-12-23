@@ -1,0 +1,41 @@
+name: Validate animation presets
+
+on:
+  pull_request:
+    paths:
+      - 'animations/**'
+      - 'tools/validate-animations.mjs'
+      - 'tools/validate-animations.test.mjs'
+      - '.github/workflows/validate-animations.yml'
+  push:
+    branches:
+      - main
+    paths:
+      - 'animations/**'
+      - 'tools/validate-animations.mjs'
+      - 'tools/validate-animations.test.mjs'
+      - '.github/workflows/validate-animations.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate-animations:
+    name: Validate animation presets
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Validate animation catalog
+        run: node tools/validate-animations.mjs
+      - name: Run validator tests
+        if: always()
+        run: node --test tools/validate-animations.test.mjs

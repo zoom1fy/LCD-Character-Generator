@@ -29,6 +29,7 @@ A lightweight web tool for designing custom characters and frame-by-frame animat
 
 - **Pixel editor** — draw characters on an 8×5 grid with invert and flip tools.
 - **Animation** — save, edit, reorder, duplicate, and delete frames; preview at adjustable FPS.
+- **Animation presets** — browse a community library of ready-made animations with live previews, search, and one-click apply to an LCD cell. See [animations/README.md](animations/README.md) for the catalog and how to contribute a preset.
 - **Arduino code** — generates a sketch with a single CGRAM slot per animation and an optional PROGMEM mode.
 - **Memory estimate** — shows the approximate size of the current animation's frame arrays.
 - **Bit projection** — displays the current frame array around the pixel grid.

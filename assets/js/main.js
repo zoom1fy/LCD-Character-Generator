@@ -1,14 +1,26 @@
-const PROJECT_VERSION = '0.21.0';
+const PROJECT_VERSION = '0.22.0';
 
 /*============ ТЕМА ОФОРМЛЕНИЯ ============*/
 const THEME_STORAGE_KEY = 'theme';
 const colorSchemeMeta = document.querySelector('meta[name="color-scheme"]');
 const themeMedia = window.matchMedia('(prefers-color-scheme: dark)');
 
-// Определение языка
-let userLang = (navigator.language || navigator.userLanguage || 'en').startsWith('ru')
-  ? 'ru'
-  : 'en';
+const LANGUAGE_STORAGE_KEY = 'language';
+
+// null — пользователь не выбирал язык вручную
+function storedLanguage() {
+  try {
+    const value = localStorage.getItem(LANGUAGE_STORAGE_KEY);
+    return value === 'en' || value === 'ru' ? value : null;
+  } catch {
+    return null;
+  }
+}
+
+// Определение языка: сохранённый выбор важнее языка браузера
+let userLang =
+  storedLanguage() ??
+  ((navigator.language || navigator.userLanguage || 'en').startsWith('ru') ? 'ru' : 'en');
 
 function systemTheme() {
   return themeMedia.matches ? 'dark' : 'light';
@@ -132,6 +144,11 @@ document.querySelectorAll('.dropdown-item[data-lang]').forEach((item) => {
   item.addEventListener('click', (e) => {
     e.preventDefault();
     userLang = item.getAttribute('data-lang');
+    try {
+      localStorage.setItem(LANGUAGE_STORAGE_KEY, userLang);
+    } catch {
+      /* localStorage может быть недоступен */
+    }
     applyTranslations();
 
     // Перегенерируем вывод
@@ -984,23 +1001,89 @@ function applyAnimationPreset(preset, targetCellIndex = currentCellIndex) {
 }
 
 /*============ СОХРАНЕНИЕ И ВОССТАНОВЛЕНИЕ РАБОЧЕГО ПРОСТРАНСТВА ============*/
-// Полное состояние рабочего пространства — единый формат для JSON-файла и автосохранения
+const PIN_INPUT_IDS = Object.freeze({
+  rs: 'RSPin',
+  enable: 'EnablePin',
+  d4: 'D4Pin',
+  d5: 'D5Pin',
+  d6: 'D6Pin',
+  d7: 'D7Pin',
+});
+const DEFAULT_PINS = Object.freeze({
+  rs: 12,
+  enable: 11,
+  d4: 5,
+  d5: 4,
+  d6: 3,
+  d7: 2,
+});
+
+function normalizePinValue(value, fallback) {
+  let number;
+  if (typeof value === 'number') {
+    number = value;
+  } else if (typeof value === 'string') {
+    const trimmed = value.trim();
+    if (trimmed === '') return fallback;
+    number = Number(trimmed);
+  } else {
+    return fallback;
+  }
+  if (!Number.isFinite(number) || !Number.isInteger(number) || number < 0 || number > 255) {
+    return fallback;
+  }
+  return number === 0 ? 0 : number;
+}
+
+// Читает значения пинов из полей ввода в каноническом виде
+function getPinSettings() {
+  const pins = {};
+  for (const [key, id] of Object.entries(PIN_INPUT_IDS)) {
+    const input = document.getElementById(id);
+    pins[key] = input ? input.value : '';
+  }
+  return pins;
+}
+
+// Записывает нормализованные значения пинов в поля ввода
+function applyPinSettings(pins) {
+  const source = pins && typeof pins === 'object' ? pins : {};
+  for (const [key, id] of Object.entries(PIN_INPUT_IDS)) {
+    const input = document.getElementById(id);
+    if (!input) continue;
+    input.value = String(normalizePinValue(source[key], DEFAULT_PINS[key]));
+  }
+}
+
+// Привязываем автосохранение к полям пинов (generateOutput/checkSpecialPins — в arduino-code-gen.js)
+Object.values(PIN_INPUT_IDS).forEach((id) => {
+  const input = document.getElementById(id);
+  if (input) input.addEventListener('input', scheduleWorkspaceSave);
+});
+
+// Полное состояние рабочего пространства — канонический снапшот для сериализации
 function buildWorkspaceState() {
   return {
-    version: PROJECT_VERSION,
-    customchar,
-    fps,
-    savedFrames,
+    currentConfig,
     currentCellIndex,
-    displayAnimations, // Анимации для всех конфигураций дисплея
-    currentConfig, // Текущая конфигурация
-    projectionEnabled, // Режим проекции массива на сетку
-    progmemEnabled, // Хранить массивы кадров в PROGMEM
+    fps,
+    projectionEnabled,
+    progmemEnabled,
+    pins: getPinSettings(),
+    customchar,
+    displayAnimations,
   };
 }
 
+function serializeWorkspaceState() {
+  return LcdState.Schema.serializeWorkspaceState(buildWorkspaceState(), {
+    appVersion: PROJECT_VERSION,
+  });
+}
+
 function saveStateToFile() {
-  const jsonState = JSON.stringify(buildWorkspaceState(), null, 2);
+  const serialized = serializeWorkspaceState();
+  const jsonState = JSON.stringify(serialized, null, 2);
   const blob = new Blob([jsonState], { type: 'application/json' });
   const now = new Date();
   const day = String(now.getDate()).padStart(2, '0');
@@ -1021,70 +1104,40 @@ function saveStateToFile() {
   setTimeout(() => URL.revokeObjectURL(url), 0);
 }
 
-function isVersionGte(version, target) {
-  const toNums = (v) => v.split('.').map(Number);
-  const [v1, v2] = [toNums(version), toNums(target)];
-
-  for (let i = 0; i < 3; i++) {
-    if ((v1[i] ?? 0) > (v2[i] ?? 0)) return true;
-    if ((v1[i] ?? 0) < (v2[i] ?? 0)) return false;
-  }
-  return true; // equal
-}
-
-// Проверяем, что конфигурация есть среди доступных в выпадающем списке
-function isValidLcdConfig(config) {
-  return Array.from(lcdSelect.options).some((option) => option.value === config);
-}
-
-// Применяет сохранённое состояние (JSON-файл или localStorage) к рабочему пространству
+// Применяет нормализованное состояние (JSON-файл или localStorage) к рабочему пространству
 function applyWorkspaceState(state) {
-  // Загружаемое состояние полностью заменяет кадры — выходим из редактирования
+  // Загружаемое состояние полностью заменяет кадры — останавливаем воспроизведение
+  // и выходим из редактирования до замены данных
+  if (animationInterval) stopAnimation();
   stopEditingFrame();
+  currentFrameIndex = -1;
 
-  // Проверяем версию и загружаем анимации
-  if (isVersionGte(state.version, '0.18.0') && state.displayAnimations) {
-    if (isValidLcdConfig(state.currentConfig)) {
-      currentConfig = state.currentConfig;
-    }
-    displayAnimations = state.displayAnimations;
-    if (!displayAnimations[currentConfig]) {
-      const [cols, rows] = currentConfig.split('x').map(Number);
-      displayAnimations[currentConfig] = Array.from({ length: rows * cols }, () => []);
-    }
-    cellAnimations = displayAnimations[currentConfig];
-  } else {
-    // Старый формат: плоский массив анимаций для текущей конфигурации
-    const [cols, rows] = currentConfig.split('x').map(Number);
-    displayAnimations[currentConfig] =
-      state.cellAnimations || Array.from({ length: rows * cols }, () => []);
-    cellAnimations = displayAnimations[currentConfig];
-  }
-
-  if (Number.isFinite(state.fps)) fps = Math.min(24, Math.max(1, state.fps));
-  if (Array.isArray(state.savedFrames)) savedFrames = state.savedFrames.slice(0, MAX_FRAMES);
+  // Применяем все канонические значения до пересборки интерфейса
+  currentConfig = state.currentConfig;
+  displayAnimations = state.displayAnimations;
+  cellAnimations = displayAnimations[currentConfig];
+  fps = state.fps;
   projectionEnabled = state.projectionEnabled === true;
-  syncProjectionUi();
   progmemEnabled = state.progmemEnabled === true;
+  syncProjectionUi();
   syncProgmemUi();
-
-  const [cols, rows] = currentConfig.split('x').map(Number);
-  // createLcdCells сбрасывает активную ячейку в 0 — индекс храним локально
-  const savedCellIndex = Number.isInteger(state.currentCellIndex)
-    ? Math.min(rows * cols - 1, Math.max(0, state.currentCellIndex))
-    : 0;
 
   // Синхронизируем интерфейс с загруженным состоянием
   document.getElementById('fps').value = fps;
   document.getElementById('fpsValue').textContent = fps;
   lcdSelect.value = currentConfig;
-  createLcdCells(rows, cols); // создаёт сетку и запускает анимации
-  if (savedCellIndex !== 0) {
-    switchCell(savedCellIndex); // восстанавливаем сохранённую активную ячейку
+  applyPinSettings(state.pins);
+
+  const [cols, rows] = currentConfig.split('x').map(Number);
+  // createLcdCells сбрасывает активную ячейку в 0, поэтому переключаемся
+  // на сохранённую ячейку после создания сетки
+  createLcdCells(rows, cols);
+  if (state.currentCellIndex > 0) {
+    switchCell(state.currentCellIndex);
   }
 
   // После switchCell: он загружает в редактор первый кадр активной ячейки
-  if (Array.isArray(state.customchar)) customchar = state.customchar;
+  customchar = clone(state.customchar);
 
   updateAllPixels();
   renderSavedFrames();
@@ -1092,31 +1145,97 @@ function applyWorkspaceState(state) {
   generateOutput();
 }
 
+const MAX_STATE_FILE_BYTES = 25 * 1024 * 1024;
+
+// Подбирает ключ сообщения об ошибке по коду ошибки формата состояния
+function stateLoadErrorKey(error) {
+  const code = error && typeof error === 'object' ? error.code : undefined;
+  if (code === 'UNSUPPORTED_VERSION') return 'error_load_unsupported_version';
+  if (code === 'INVALID_JSON') return 'error_load_json';
+  if (
+    code === 'UNSUPPORTED_FORMAT' ||
+    code === 'INVALID_STATE' ||
+    code === 'INVALID_CUSTOMCHAR' ||
+    code === 'INVALID_ANIMATIONS' ||
+    code === 'INVALID_FRAME' ||
+    code === 'PARSE_FAILED'
+  ) {
+    return 'error_load_invalid';
+  }
+  return 'error_load';
+}
+
 function loadStateFromFile(file) {
+  if (!file) return;
+  if (file.size > MAX_STATE_FILE_BYTES) {
+    showErrorAlert('error_load_file_too_large');
+    return;
+  }
+
   const reader = new FileReader();
   reader.onload = function (event) {
     try {
-      applyWorkspaceState(JSON.parse(event.target.result));
+      const state = LcdState.parseWorkspaceState(event.target.result);
+      applyWorkspaceState(state);
       scheduleWorkspaceSave();
-    } catch {
-      showErrorAlert('error_load_json');
+    } catch (error) {
+      showErrorAlert(stateLoadErrorKey(error));
     }
   };
-  reader.readAsText(file);
+  reader.onerror = function () {
+    showErrorAlert('error_load_file_read');
+  };
+  reader.onabort = function () {
+    showErrorAlert('error_load_file_read');
+  };
+  try {
+    reader.readAsText(file);
+  } catch {
+    showErrorAlert('error_load');
+  }
 }
 
 /*============ АВТОСОХРАНЕНИЕ В LOCALSTORAGE ============*/
 const WORKSPACE_STORAGE_KEY = 'workspaceState';
+const workspaceStorage = LcdState.Storage.createLocalStorageAdapter({
+  key: WORKSPACE_STORAGE_KEY,
+});
 // Пауза перед записью: изменения идут сериями, пишем один раз на серию
 const WORKSPACE_SAVE_DELAY = 300;
 let workspaceSaveTimer = null;
+// Показываем предупреждение об ошибке сохранения не чаще раза подряд
+let workspaceSaveErrorNotified = false;
+
+function notifyWorkspaceSaveError(error) {
+  if (workspaceSaveErrorNotified) return;
+  workspaceSaveErrorNotified = true;
+  // На pagehide/visibilitychange не показываем тост, чтобы не было GUI-шума
+  if (document.visibilityState === 'hidden') return;
+  let key = 'error_autosave_failed';
+  if (error === 'quota') key = 'error_autosave_quota';
+  else if (error === 'unavailable') key = 'error_autosave_unavailable';
+  try {
+    showToast(translations[userLang].warning, translations[userLang][key], 'warning');
+  } catch {
+    /* уведомление не должно ломать работу приложения */
+  }
+}
 
 function saveWorkspaceState() {
+  let serialized;
   try {
-    localStorage.setItem(WORKSPACE_STORAGE_KEY, JSON.stringify(buildWorkspaceState()));
+    serialized = JSON.stringify(serializeWorkspaceState());
   } catch {
-    /* localStorage может быть недоступен или переполнен */
+    notifyWorkspaceSaveError('write_failed');
+    return;
   }
+  const result = workspaceStorage.save(serialized);
+  if (result && result.ok) {
+    // Успешное сохранение начинает новую серию ошибок
+    workspaceSaveErrorNotified = false;
+    return;
+  }
+  notifyWorkspaceSaveError(result ? result.error : 'write_failed');
 }
 
 // Откладывает запись состояния, чтобы не писать в localStorage на каждый клик
@@ -1144,24 +1263,36 @@ document.addEventListener('visibilitychange', () => {
 
 // Восстанавливает состояние из localStorage; false — чистый лист
 function restoreWorkspaceState() {
-  let stored = null;
-  try {
-    stored = localStorage.getItem(WORKSPACE_STORAGE_KEY);
-  } catch {
+  const loaded = workspaceStorage.load();
+  if (!loaded || !loaded.ok) {
+    const key =
+      loaded && loaded.error === 'unavailable'
+        ? 'error_autosave_unavailable'
+        : 'error_storage_read';
+    try {
+      showToast(translations[userLang].warning, translations[userLang][key], 'warning');
+    } catch {
+      /* уведомление не должно ломать загрузку */
+    }
     return false;
   }
-  if (!stored) return false;
+  const stored = loaded.data;
+  if (stored === null || stored === undefined) return false;
   try {
-    const state = JSON.parse(stored);
-    if (!state || typeof state !== 'object') return false;
-    // Данные пишет сам код — чужой формат считаем повреждённым
-    if (!Array.isArray(state.customchar) || !Array.isArray(state.savedFrames)) return false;
-    if (typeof state.displayAnimations !== 'object' || state.displayAnimations === null) {
-      return false;
-    }
+    const state = LcdState.parseWorkspaceState(stored);
     applyWorkspaceState(state);
+    // Сохраняем в новом формате, если восстановили legacy-состояние
+    scheduleWorkspaceSave();
     return true;
   } catch {
+    // Пытаемся сохранить повреждённые данные, чтобы следующий автосейв их не затёр
+    workspaceStorage.backup(stored);
+    workspaceStorage.remove();
+    try {
+      showWarningAlert('error_restore_corrupted');
+    } catch {
+      /* модалка не должна ломать запуск чистого рабочего пространства */
+    }
     return false;
   }
 }

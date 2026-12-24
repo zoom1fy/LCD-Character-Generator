@@ -57,7 +57,21 @@ const translations = {
     lang_en: 'English',
     lang_ru: 'Russian',
     loading: 'Loading...',
-    error_load_json: "Something went wrong with json. Maybe it's an old version?",
+    error_load_json: 'The file does not contain valid JSON or its contents are corrupted.',
+    error_load_unsupported_version:
+      'This workspace file was saved by an unsupported version of the app.',
+    error_load_invalid: 'The file does not contain a valid workspace state.',
+    error_load_file_too_large: 'The selected file is too large (maximum 25 MB).',
+    error_load_file_read: 'Could not read the selected file.',
+    error_autosave_quota:
+      'Could not save your workspace: browser storage is full. Changes will not be saved until space is freed.',
+    error_autosave_unavailable:
+      'Could not save your workspace: browser storage is unavailable.',
+    error_autosave_failed:
+      'Could not save your workspace. Changes may be lost if you close the page.',
+    error_storage_read: 'Could not read the saved workspace from browser storage.',
+    error_restore_corrupted:
+      'Saved workspace data is corrupted or unreadable, so a clean workspace was started. The original data was kept as a backup if possible.',
     warning: 'Warning!',
     pin_warning_0: 'Pin 0 is used for Serial. This may cause problems!',
     pin_warning_1: 'Pin 1 is used for Serial. This may cause problems!',
@@ -198,7 +212,22 @@ const translations = {
     lang_en: 'English',
     lang_ru: 'Русский',
     loading: 'Загрузка...',
-    error_load_json: 'Что-то пошло не так с json. Возможно это старая версия файла?',
+    error_load_json: 'Файл не содержит корректный JSON или его содержимое повреждено.',
+    error_load_unsupported_version:
+      'Этот файл рабочей области сохранён неподдерживаемой версией приложения.',
+    error_load_invalid: 'Файл не содержит корректное состояние рабочей области.',
+    error_load_file_too_large: 'Выбранный файл слишком большой (максимум 25 МБ).',
+    error_load_file_read: 'Не удалось прочитать выбранный файл.',
+    error_autosave_quota:
+      'Не удалось сохранить рабочую область: хранилище браузера переполнено. Изменения не будут сохраняться, пока не освободить место.',
+    error_autosave_unavailable:
+      'Не удалось сохранить рабочую область: хранилище браузера недоступно.',
+    error_autosave_failed:
+      'Не удалось сохранить рабочую область. Изменения могут быть потеряны при закрытии страницы.',
+    error_storage_read:
+      'Не удалось прочитать сохранённую рабочую область из хранилища браузера.',
+    error_restore_corrupted:
+      'Сохранённые данные рабочей области повреждены или не читаются, поэтому открыта чистая рабочая область. Исходные данные сохранены в резервную копию, если это было возможно.',
     warning: 'Внимание!',
     pin_warning_0: 'Пин 0 используется для Serial. Это может вызвать проблемы!',
     pin_warning_1: 'Пин 1 используется для Serial. Это может вызвать проблемы!',

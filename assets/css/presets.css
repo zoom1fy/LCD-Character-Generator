@@ -452,9 +452,10 @@
 .preset-card-canvas {
   width: 55px;
   height: 88px;
-  border: 1px solid rgba(0, 0, 0, 0.45);
+  border: 0;
   border-radius: 2px;
-  box-shadow: 0 0 16px rgba(94, 251, 110, 0.18), 0 2px 6px rgba(0, 0, 0, 0.35);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.45), 0 0 16px rgba(94, 251, 110, 0.18),
+    0 2px 6px rgba(0, 0, 0, 0.35);
 }
 
 .preset-card-body {
@@ -576,9 +577,10 @@
 .preset-detail-canvas {
   width: 90px;
   height: 144px;
-  border: 1px solid rgba(0, 0, 0, 0.45);
+  border: 0;
   border-radius: 3px;
-  box-shadow: 0 0 22px rgba(94, 251, 110, 0.2), 0 3px 10px rgba(0, 0, 0, 0.4);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.45), 0 0 22px rgba(94, 251, 110, 0.2),
+    0 3px 10px rgba(0, 0, 0, 0.4);
 }
 
 .preset-detail-tags {
@@ -980,20 +982,21 @@
   position: relative;
   display: block;
   flex: 0 0 auto;
-  width: 34px;
-  height: 52px;
+  width: 35px;
+  height: 56px;
   padding: 0;
-  border: 1px solid rgba(0, 0, 0, 0.4);
+  border: 0;
   border-radius: 2px;
   background-color: var(--color-lcd-cell-bg, #5f9341);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.4);
   cursor: pointer;
   overflow: hidden;
   transition: transform 0.12s ease, box-shadow 0.12s ease, border-color 0.12s ease;
 }
 
 .preset-cell-panel[data-cols='20'] .preset-cell-pick {
-  width: 28px;
-  height: 43px;
+  width: 25px;
+  height: 40px;
 }
 
 .preset-cell-pick canvas {

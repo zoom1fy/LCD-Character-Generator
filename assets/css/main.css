@@ -743,10 +743,13 @@ pre {
 .saved-frame {
     width: 50px;
     height: 80px;
-    border: 1px solid var(--color-saved-frame-border);
+    padding: 0;
+    border: 0;
     border-radius: 4px;
     background-color: var(--color-saved-frames-bg);
+    box-shadow: 0 0 0 1px var(--color-saved-frame-border);
     display: block;
+    image-rendering: pixelated;
 }
 
 /* Обёртка кадра: перетаскиваемый элемент с номером-бейджем */
@@ -976,18 +979,24 @@ input[type="range"] {
 .lcd-cell {
     width: 30px;
     height: 48px;
-    border: 1px solid var(--color-border);
-    box-sizing: border-box;
+    padding: 0;
+    border: 0;
+    box-sizing: content-box;
     background-color: var(--color-lcd-cell-bg);
     cursor: pointer;
     margin: 0;
     position: relative;
-    /* Канвас 50x80 уменьшается до CSS-размера без размытия */
+    /* Канвас 50x80 уменьшается до CSS-размера (0.6) без размытия.
+       Рамка через outline не меняет content-box, поэтому все ячейки
+       масштабируются одинаково и при зуме страницы не дают ступенек. */
+    outline: 1px solid var(--color-border);
+    outline-offset: -1px;
     image-rendering: pixelated;
 }
 
 .lcd-cell.active {
-    border: 2px solid var(--color-lcd-cell-active-border);
+    outline: 2px solid var(--color-lcd-cell-active-border);
+    outline-offset: -2px;
 }
 
 .lcd-cell:focus-visible {
@@ -1001,8 +1010,8 @@ input[type="range"] {
 }
 
 .lcd-display[data-cols='20'] .lcd-cell {
-    width: 24px;
-    height: 38px;
+    width: 25px;
+    height: 40px;
 }
 
 /* ==========================================================================
@@ -1738,10 +1747,10 @@ option {
         padding: 5px;
     }
 
-    /* Компактные ячейки под ширину телефона */
+    /* Компактные ячейки под ширину телефона (соотношение 5:8, как у канваса) */
     .lcd-display[data-cols='16'] .lcd-cell {
-        width: 18px;
-        height: 29px;
+        width: 15px;
+        height: 24px;
     }
 
     .lcd-display[data-cols='20'] .lcd-cell {

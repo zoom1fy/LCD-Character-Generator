@@ -37,6 +37,7 @@
 
     <link rel="stylesheet" href="./assets/css/main.css" />
     <link rel="stylesheet" href="./assets/css/navbar.css" />
+    <link rel="stylesheet" href="./assets/css/about.css" />
     <link rel="icon" type="image/png" href="./assets/imgs/logo.png" />
     <link rel="stylesheet" href="./assets/css/arduino-code-gen.css" />
     <link rel="stylesheet" href="./assets/css/presets.css" />
@@ -172,6 +173,20 @@
                 </li>
               </ul>
             </div>
+
+            <button
+              id="about-btn"
+              class="site-icon-btn"
+              type="button"
+              data-bs-toggle="modal"
+              data-bs-target="#about-modal"
+              aria-label="About"
+              data-i18n-aria-label="about_title"
+              title="About"
+              data-i18n-title="about_title"
+            >
+              <i class="bi bi-info-circle" aria-hidden="true"></i>
+            </button>
 
             <button
               id="theme-toggle"
@@ -689,31 +704,6 @@
         </div>
       </div>
     </main>
-    <footer class="bg-dark text-center">
-      <!-- Grid container -->
-      <div class="container p-4">
-        <a
-          target="_blank"
-          href="https://github.com/zoom1fy/LCD-Character-Generator"
-          data-i18n="project_source"
-          >Project source on GitHub</a
-        >
-        <p>
-          <a
-            target="_blank"
-            href="https://github.com/zoom1fy/LCD-Character-Generator/blob/main/LICENSE"
-            data-i18n="license"
-            >Licensed under GNU GPL v3</a
-          >
-        </p>
-      </div>
-      <div class="copyright-bar text-center p-3">
-        <span data-i18n="copyright">Copyright</span>
-        <span id="copyright-year">2026</span>
-        <a target="_blank" href="https://github.com/zoom1fy"><b>zoom1fy</b></a>
-      </div>
-      <!-- Copyright -->
-    </footer>
 
     <!-- Выбор ячейки назначения для пресета -->
     <div
@@ -750,6 +740,100 @@
                 data-i18n-aria-label="preset_cell_modal_panel_label"
               ></div>
             </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Информация о проекте -->
+    <div
+      class="modal fade about-modal"
+      id="about-modal"
+      tabindex="-1"
+      aria-labelledby="about-modal-title"
+      aria-hidden="true"
+    >
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h2 class="modal-title" id="about-modal-title" data-i18n="about_title">About</h2>
+            <button
+              type="button"
+              class="btn-close"
+              data-bs-dismiss="modal"
+              aria-label="Close"
+              data-i18n-aria-label="close"
+            ></button>
+          </div>
+          <div class="modal-body">
+            <div class="about-hero">
+              <span class="about-logo">
+                <img src="./assets/imgs/logo.png" width="44" height="44" alt="" />
+              </span>
+              <div>
+                <p class="about-name">LCD Character Generator</p>
+                <p class="about-description" data-i18n="about_description">
+                  A tool for designing custom characters, previewing animations and generating
+                  Arduino code for HD44780 LCD modules.
+                </p>
+              </div>
+            </div>
+
+            <dl class="about-info">
+              <div class="about-info-row">
+                <dt>
+                  <i class="bi bi-github" aria-hidden="true"></i>
+                  <span data-i18n="about_repository">Repository</span>
+                </dt>
+                <dd>
+                  <a
+                    href="https://github.com/zoom1fy/LCD-Character-Generator"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    zoom1fy/LCD-Character-Generator
+                    <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i>
+                  </a>
+                </dd>
+              </div>
+              <div class="about-info-row">
+                <dt>
+                  <i class="bi bi-shield-check" aria-hidden="true"></i>
+                  <span data-i18n="about_license">License</span>
+                </dt>
+                <dd>
+                  <a
+                    href="https://github.com/zoom1fy/LCD-Character-Generator/blob/main/LICENSE"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    GNU GPL v3
+                    <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i>
+                  </a>
+                </dd>
+              </div>
+              <div class="about-info-row">
+                <dt>
+                  <i class="bi bi-person" aria-hidden="true"></i>
+                  <span data-i18n="about_author">Author</span>
+                </dt>
+                <dd>
+                  <a href="https://github.com/zoom1fy" target="_blank" rel="noopener noreferrer">
+                    zoom1fy
+                    <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i>
+                  </a>
+                </dd>
+              </div>
+              <div class="about-info-row">
+                <dt>
+                  <i class="bi bi-tag" aria-hidden="true"></i>
+                  <span data-i18n="about_version">Version</span>
+                </dt>
+                <dd>
+                  <span class="about-version" data-i18n="about_version_web">Web version</span>
+                </dd>
+              </div>
+            </dl>
           </div>
         </div>
       </div>

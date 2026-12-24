@@ -127,11 +127,6 @@ function updateLanguageDropdown() {
   currentLangSpan.textContent = translations[userLang][`lang_${userLang}`];
 }
 
-function updateCopyrightYear() {
-  const yearEl = document.getElementById('copyright-year');
-  if (yearEl) yearEl.textContent = `${new Date().getFullYear()}`;
-}
-
 // Обработчики выбора языка
 document.querySelectorAll('.dropdown-item[data-lang]').forEach((item) => {
   item.addEventListener('click', (e) => {
@@ -1217,7 +1212,6 @@ tabList?.addEventListener('keydown', (event) => {
 /*============ ИНИЦИАЛИЗАЦИЯ СОБЫТИЙ ============*/
 $(document).ready(function () {
   applyTranslations();
-  updateCopyrightYear();
 
   // Пиксельная сетка нужна до привязки обработчиков и восстановления состояния
   generatePixelGrid(8, 5);

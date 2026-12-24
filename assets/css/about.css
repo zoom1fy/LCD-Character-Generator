@@ -1,0 +1,194 @@
+/* ==========================================================================
+   Модальное окно «О проекте»
+   ========================================================================== */
+.about-modal {
+    --about-bg: #ffffff;
+    --about-border: #dbe3ec;
+    --about-row-border: #e8edf3;
+    --about-text: #14202e;
+    --about-muted: #5b6b7c;
+    --about-accent: #128a4f;
+    --about-accent-strong: #0c6b3d;
+    --about-accent-soft: rgba(18, 138, 79, 0.12);
+}
+
+[data-theme='dark'] .about-modal {
+    --about-bg: #1c1f24;
+    --about-border: rgba(255, 255, 255, 0.1);
+    --about-row-border: rgba(255, 255, 255, 0.08);
+    --about-text: #f1f5f9;
+    --about-muted: #9aa7b6;
+    --about-accent: #3ddc84;
+    --about-accent-strong: #86efac;
+    --about-accent-soft: rgba(61, 220, 132, 0.14);
+}
+
+.about-modal .modal-dialog {
+    max-width: min(640px, calc(100vw - 24px));
+}
+
+.about-modal .modal-content {
+    display: flex;
+    min-height: 470px;
+    background: var(--about-bg);
+    color: var(--about-text);
+    border: 1px solid var(--about-border);
+    border-radius: 18px;
+    box-shadow: 0 28px 70px -30px rgba(0, 0, 0, 0.55);
+    overflow: hidden;
+}
+
+.about-modal .modal-header {
+    padding: 17px 26px;
+    border-bottom: 1px solid var(--about-row-border);
+}
+
+.about-modal .modal-title {
+    font-size: 1.1rem;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+}
+
+.about-modal .modal-body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    padding: 24px 26px 26px;
+}
+
+.about-hero {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+}
+
+.about-logo {
+    width: 72px;
+    height: 72px;
+    flex: 0 0 72px;
+    display: grid;
+    place-items: center;
+    border-radius: 18px;
+    background: #ffffff;
+    border: 1px solid var(--about-border);
+    box-shadow: 0 0 0 3px var(--about-accent-soft);
+    overflow: hidden;
+}
+
+.about-logo img {
+    display: block;
+    width: 58px;
+    height: 58px;
+    object-fit: contain;
+}
+
+.about-name {
+    margin: 0 0 6px;
+    font-size: 1.15rem;
+    font-weight: 800;
+    letter-spacing: -0.015em;
+    line-height: 1.25;
+}
+
+.about-description {
+    margin: 0;
+    color: var(--about-muted);
+    font-size: 0.92rem;
+    font-weight: 400;
+    line-height: 1.5;
+}
+
+.about-info {
+    margin: 22px 0 0;
+    padding: 0;
+}
+
+.about-info-row {
+    display: grid;
+    grid-template-columns: minmax(132px, auto) 1fr;
+    align-items: center;
+    gap: 4px 16px;
+    padding: 13px 0;
+    border-top: 1px solid var(--about-row-border);
+}
+
+.about-info-row dt {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    color: var(--about-muted);
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+.about-info-row dt i {
+    color: var(--about-accent);
+    font-size: 1rem;
+}
+
+.about-info-row dd {
+    margin: 0;
+    min-width: 0;
+    text-align: right;
+    font-size: 0.9rem;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+}
+
+.about-info-row dd a {
+    color: var(--about-accent-strong);
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.about-info-row dd a:hover {
+    text-decoration: underline;
+}
+
+.about-info-row dd a i {
+    margin-left: 2px;
+    font-size: 0.72em;
+    opacity: 0.7;
+}
+
+.about-version {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: var(--about-accent-soft);
+    color: var(--about-accent-strong);
+    font-size: 0.78rem;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+@media (max-width: 575.98px) {
+    .about-modal .modal-content {
+        min-height: 0;
+    }
+
+    .about-modal .modal-header {
+        padding: 15px 18px;
+    }
+
+    .about-modal .modal-body {
+        padding: 18px 18px 20px;
+    }
+}
+
+@media (max-width: 400px) {
+    .about-hero {
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .about-info-row {
+        grid-template-columns: 1fr;
+        gap: 4px;
+    }
+
+    .about-info-row dd {
+        text-align: left;
+    }
+}

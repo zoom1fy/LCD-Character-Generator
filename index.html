@@ -36,7 +36,7 @@
     <link href="assets/css/highlight-github.min.css" rel="stylesheet" />
 
     <link rel="stylesheet" href="./assets/css/main.css" />
-    <link rel="stylesheet" href="./assets/css/theme-toggle-but.css" />
+    <link rel="stylesheet" href="./assets/css/navbar.css" />
     <link rel="icon" type="image/png" href="./assets/imgs/logo.png" />
     <link rel="stylesheet" href="./assets/css/arduino-code-gen.css" />
     <link rel="stylesheet" href="./assets/css/presets.css" />
@@ -50,103 +50,120 @@
       <p class="loading-text" data-i18n="loading">Loading...</p>
     </div>
 
-    <!-- Navbar -->
-    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
-      <div class="container-fluid">
-        <!-- Логотип и название -->
-        <a class="navbar-brand d-flex align-items-center" href="#">
-          <img src="./assets/imgs/logo.png" width="40" height="40" alt="Logo" class="me-2" />
-          <span>LCD Character Generator</span>
+    <header class="site-header">
+      <div class="site-header-inner">
+        <a
+          class="site-brand"
+          href="https://github.com/zoom1fy/LCD-Character-Generator"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <span class="site-brand-mark">
+            <img src="./assets/imgs/logo.png" width="30" height="30" alt="" />
+          </span>
+          <span class="site-brand-text">LCD Character Generator</span>
         </a>
 
-        <!-- Кнопка для мобильных -->
         <button
-          class="navbar-toggler"
+          class="site-nav-toggle"
           type="button"
           data-bs-toggle="collapse"
           data-bs-target="#navbarContent"
           aria-controls="navbarContent"
+          aria-expanded="false"
           aria-label="Toggle navigation"
           data-i18n-aria-label="toggle_navigation"
         >
-          <span class="navbar-toggler-icon"></span>
+          <span class="site-nav-toggle-bars" aria-hidden="true">
+            <span></span>
+            <span></span>
+            <span></span>
+          </span>
         </button>
 
-        <!-- Основное содержимое навбара -->
-        <div class="collapse navbar-collapse" id="navbarContent">
-          <ul
-            class="navbar-nav me-auto"
+        <div class="collapse site-collapse" id="navbarContent">
+          <div
+            class="site-tabs"
             role="tablist"
             aria-label="Main sections"
             data-i18n-aria-label="sections"
           >
-            <li class="nav-item" role="presentation">
-              <button
-                type="button"
-                class="nav-link active"
-                id="customCharacterLink"
-                role="tab"
-                aria-selected="true"
-                aria-controls="tab-pixel"
-              >
-                <span data-i18n="custom_character">Custom Character</span>
-              </button>
-            </li>
-            <li class="nav-item" role="presentation">
-              <button
-                type="button"
-                class="nav-link"
-                id="presetsLink"
-                role="tab"
-                aria-selected="false"
-                aria-controls="tab-presets"
-                tabindex="-1"
-              >
-                <span data-i18n="presets_tab">Presets</span>
-              </button>
-            </li>
-            <li class="nav-item" role="presentation">
-              <button
-                type="button"
-                class="nav-link"
-                id="arduinoCodeLink"
-                role="tab"
-                aria-selected="false"
-                aria-controls="tab-code"
-                tabindex="-1"
-              >
-                <span data-i18n="arduino_code">Arduino Code</span>
-              </button>
-            </li>
-          </ul>
+            <button
+              type="button"
+              class="site-tab active"
+              id="customCharacterLink"
+              role="tab"
+              aria-selected="true"
+              aria-controls="tab-pixel"
+            >
+              <i class="bi bi-grid-3x3-gap-fill" aria-hidden="true"></i>
+              <span data-i18n="custom_character">Custom Character</span>
+            </button>
+            <button
+              type="button"
+              class="site-tab"
+              id="presetsLink"
+              role="tab"
+              aria-selected="false"
+              aria-controls="tab-presets"
+              tabindex="-1"
+            >
+              <i class="bi bi-collection-play" aria-hidden="true"></i>
+              <span data-i18n="presets_tab">Presets</span>
+            </button>
+            <button
+              type="button"
+              class="site-tab"
+              id="arduinoCodeLink"
+              role="tab"
+              aria-selected="false"
+              aria-controls="tab-code"
+              tabindex="-1"
+            >
+              <i class="bi bi-code-slash" aria-hidden="true"></i>
+              <span data-i18n="arduino_code">Arduino Code</span>
+            </button>
+          </div>
 
-          <!-- Правая часть навбара -->
-          <div class="d-flex align-items-center">
-            <!-- Кнопки Save/Load -->
-            <div class="btn-group me-3">
-              <button id="save-state" class="btn btn-sm btn-success">
-                <i class="bi bi-save"></i>
-                <span data-i18n="save_state">Save</span>
+          <div class="site-actions">
+            <div class="site-action-pair">
+              <button
+                id="save-state"
+                class="site-icon-btn site-icon-btn--accent"
+                type="button"
+                aria-label="Save State"
+                data-i18n-aria-label="save_state"
+                title="Save State"
+                data-i18n-title="save_state"
+              >
+                <i class="bi bi-save" aria-hidden="true"></i>
               </button>
               <input type="file" id="load-state" class="d-none" accept=".json" />
-              <button id="load-state-btn" class="btn btn-sm btn-primary">
-                <i class="bi bi-folder2-open"></i>
-                <span data-i18n="load_state">Load</span>
+              <button
+                id="load-state-btn"
+                class="site-icon-btn"
+                type="button"
+                aria-label="Load State"
+                data-i18n-aria-label="load_state"
+                title="Load State"
+                data-i18n-title="load_state"
+              >
+                <i class="bi bi-folder2-open" aria-hidden="true"></i>
               </button>
             </div>
 
-            <!-- Выбор языка -->
-            <div class="dropdown me-2">
+            <div class="dropdown site-lang">
               <button
-                class="btn btn-sm btn-outline-light dropdown-toggle"
+                class="site-pill-btn dropdown-toggle"
                 type="button"
                 id="languageDropdown"
                 data-bs-toggle="dropdown"
+                aria-expanded="false"
               >
-                <i class="bi bi-translate"></i>
+                <i class="bi bi-translate" aria-hidden="true"></i>
                 <span id="current-language">English</span>
               </button>
-              <ul class="dropdown-menu dropdown-menu-end">
+              <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="languageDropdown">
                 <li>
                   <a class="dropdown-item" href="#" data-lang="en">English</a>
                 </li>
@@ -156,20 +173,19 @@
               </ul>
             </div>
 
-            <!-- Тема -->
             <button
               id="theme-toggle"
               class="theme-toggle-button"
               type="button"
               aria-label="Switch to dark theme"
             >
-              <span class="icon moon" aria-hidden="true"><i class="bi bi-moon"></i></span>
-              <span class="icon sun" aria-hidden="true"><i class="bi bi-sun"></i></span>
+              <span class="icon moon" aria-hidden="true"><i class="bi bi-moon-stars"></i></span>
+              <span class="icon sun" aria-hidden="true"><i class="bi bi-brightness-high"></i></span>
             </button>
           </div>
         </div>
       </div>
-    </nav>
+    </header>
 
     <main class="container" id="main" tabindex="-1">
       <h1 class="visually-hidden" data-i18n="title">LCD Character Generator</h1>

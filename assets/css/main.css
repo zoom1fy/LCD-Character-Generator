@@ -39,14 +39,7 @@
     --color-select-focus-border: #0069d9;
     --color-option-bg: #ffffff;
     --color-option-color: #1f2937;
-    /* Шапка и подвал */
-    --color-navbar-bg: #ffffff;
-    --color-navbar-border: #dde3ea;
-    --color-navbar-shadow: rgba(15, 23, 42, 0.06);
-    --color-navbar-text: #1f2937;
-    --color-navbar-muted: #52606d;
-    --color-navbar-toggler-border: #d5dbe3;
-    --navbar-toggler-icon: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 30 30"><path stroke="%231f2937" stroke-linecap="round" stroke-miterlimit="10" stroke-width="2" d="M4 7h22M4 15h22M4 23h22"/></svg>');
+    /* Подвал */
     --color-footer-bg: #ffffff;
     --color-footer-border: #dde3ea;
     --color-footer-text: #1f2937;
@@ -95,14 +88,7 @@
     --color-side-panel-shadow: rgba(0, 0, 0, 0.6);
     --color-option-bg: #2a2a2a;
     --color-option-color: #f0f0f0;
-    /* Шапка и подвал */
-    --color-navbar-bg: #212529;
-    --color-navbar-border: #212529;
-    --color-navbar-shadow: transparent;
-    --color-navbar-text: #ffffff;
-    --color-navbar-muted: rgba(255, 255, 255, 0.55);
-    --color-navbar-toggler-border: rgba(255, 255, 255, 0.1);
-    --navbar-toggler-icon: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 30 30"><path stroke="rgba%28255,%20255,%20255,%200.55%29" stroke-linecap="round" stroke-miterlimit="10" stroke-width="2" d="M4 7h22M4 15h22M4 23h22"/></svg>');
+    /* Подвал */
     --color-footer-bg: #212529;
     --color-footer-border: transparent;
     --color-footer-text: #ffffff;
@@ -128,36 +114,6 @@ body {
     flex-direction: column;
     min-height: 100vh;
     min-height: 100dvh;
-}
-
-/* Шапка и подвал следуют выбранной теме, а не остаются тёмными в светлой */
-.navbar.bg-dark {
-    background-color: var(--color-navbar-bg) !important;
-    border-bottom: 1px solid var(--color-navbar-border);
-    box-shadow: 0 1px 3px var(--color-navbar-shadow);
-    transition: background-color 0.5s, border-color 0.5s, box-shadow 0.5s;
-}
-
-.navbar.navbar-dark {
-    --bs-navbar-color: var(--color-navbar-muted);
-    --bs-navbar-hover-color: var(--color-navbar-text);
-    --bs-navbar-disabled-color: var(--color-navbar-muted);
-    --bs-navbar-active-color: var(--color-navbar-text);
-    --bs-navbar-brand-color: var(--color-navbar-text);
-    --bs-navbar-brand-hover-color: var(--color-navbar-text);
-    --bs-navbar-toggler-border-color: var(--color-navbar-toggler-border);
-    --bs-navbar-toggler-icon-bg: var(--navbar-toggler-icon);
-}
-
-[data-theme="light"] .navbar .btn-outline-light {
-    --bs-btn-color: #1f2937;
-    --bs-btn-border-color: #cbd3dc;
-    --bs-btn-hover-color: #1f2937;
-    --bs-btn-hover-bg: #eef2f6;
-    --bs-btn-hover-border-color: #b8c2cc;
-    --bs-btn-active-color: #1f2937;
-    --bs-btn-active-bg: #e2e8f0;
-    --bs-btn-active-border-color: #b8c2cc;
 }
 
 main#main {
@@ -307,22 +263,6 @@ main:focus-visible {
 
 pre {
     text-align: left;
-}
-
-.nav-link:hover {
-    cursor: pointer;
-}
-
-/* Выбранная вкладка: подчёркивание, а не только цвет (WCAG 1.4.1) */
-.navbar-nav [role="tab"] {
-    position: relative;
-}
-
-.navbar-nav [role="tab"][aria-selected="true"]::after {
-    content: "";
-    position: absolute;
-    inset: auto 0 0;
-    border-block-end: 3px solid currentColor;
 }
 
 .code-header {
@@ -1946,7 +1886,6 @@ footer a:hover {
         transform: none;
     }
 
-    .navbar.bg-dark,
     footer,
     footer.bg-dark,
     .copyright-bar,

@@ -1253,10 +1253,11 @@ input[type="range"] {
    ========================================================================== */
 .character-table-panel {
     position: fixed;
-    top: 0;
+    top: var(--site-header-height, 65px);
+    bottom: 0;
     left: -560px;
     width: var(--side-panel-width);
-    height: 100%;
+    height: auto;
     display: flex;
     flex-direction: column;
     background-color: var(--color-side-panel-bg);

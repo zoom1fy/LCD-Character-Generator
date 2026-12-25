@@ -9,25 +9,7 @@
     />
     <title>Custom Character Generator for HD44780 LCD Modules</title>
     <!-- Инициализация темы до отрисовки страницы (только для предотвращения FOUC) -->
-    <script>
-      (function () {
-        var stored = null;
-        try {
-          stored = localStorage.getItem('theme');
-        } catch (e) {}
-        var hasOverride = stored === 'light' || stored === 'dark';
-        var system =
-          window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
-            ? 'dark'
-            : 'light';
-        var theme = hasOverride ? stored : system;
-        // meta[name="color-scheme"] — источник истины для нативных контролов и CSS color-scheme
-        var meta = document.querySelector('meta[name="color-scheme"]');
-        if (meta) meta.content = hasOverride ? stored : 'light dark';
-        document.documentElement.setAttribute('data-theme', theme);
-        document.documentElement.setAttribute('data-bs-theme', theme);
-      })();
-    </script>
+    <script src="./assets/js/theme-init.js"></script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link href="assets/css/preloader.css" rel="stylesheet" />
     <link href="assets/css/bootstrap.min.css" rel="stylesheet" />
@@ -870,6 +852,7 @@
     <script src="./assets/js/state/parsers/compact-v2.js"></script>
     <script src="./assets/js/state/parsers/display-animations-v1.js"></script>
     <script src="./assets/js/state/parsers/legacy-cell-animations.js"></script>
+    <script src="./assets/js/desktop.js"></script>
     <script src="./assets/js/main.js"></script>
     <script src="./assets/js/lcd-display-controller.js"></script>
     <script src="./assets/js/arduino-code-gen.js"></script>

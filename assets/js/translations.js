@@ -63,6 +63,8 @@ const translations = {
     error_load_invalid: 'The file does not contain a valid workspace state.',
     error_load_file_too_large: 'The selected file is too large (maximum 25 MB).',
     error_load_file_read: 'Could not read the selected file.',
+    save_success: 'File saved',
+    error_save_file: 'Could not save the file.',
     error_autosave_quota:
       'Could not save your workspace: browser storage is full. Changes will not be saved until space is freed.',
     error_autosave_unavailable:
@@ -113,7 +115,8 @@ const translations = {
     about_license: 'License',
     about_author: 'Author',
     about_version: 'Version',
-    about_version_web: 'Web version',
+    about_version_web: 'Web version ({0})',
+    about_version_desktop: 'Desktop version ({0})',
     presets_tab: 'Presets',
     presets_title: 'Animation presets',
     presets_contribute: 'Contribute a preset',
@@ -222,6 +225,8 @@ const translations = {
     error_load_invalid: 'Файл не содержит корректное состояние рабочей области.',
     error_load_file_too_large: 'Выбранный файл слишком большой (максимум 25 МБ).',
     error_load_file_read: 'Не удалось прочитать выбранный файл.',
+    save_success: 'Файл сохранён',
+    error_save_file: 'Не удалось сохранить файл.',
     error_autosave_quota:
       'Не удалось сохранить рабочую область: хранилище браузера переполнено. Изменения не будут сохраняться, пока не освободить место.',
     error_autosave_unavailable:
@@ -274,7 +279,8 @@ const translations = {
     about_license: 'Лицензия',
     about_author: 'Автор',
     about_version: 'Версия',
-    about_version_web: 'Веб-версия',
+    about_version_web: 'Веб-версия ({0})',
+    about_version_desktop: 'Десктопная версия ({0})',
     presets_tab: 'Пресеты',
     presets_title: 'Пресеты анимаций',
     presets_contribute: 'Предложить пресет',

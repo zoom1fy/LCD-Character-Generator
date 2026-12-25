@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "Базовые разрешения главного окна LCD Character Generator",
+  "windows": ["main"],
+  "permissions": ["core:default"]
+}

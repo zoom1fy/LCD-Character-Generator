@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
+  <Fragment>
+    <!-- Полная очистка AppData при удалении приложения (не при обновлении). -->
+    <CustomAction
+      Id="RemoveAppData"
+      Directory="TARGETDIR"
+      ExeCommand="cmd.exe /d /c if exist &quot;%LOCALAPPDATA%\io.github.zoom1fy.lcd-character-generator&quot; rmdir /s /q &quot;%LOCALAPPDATA%\io.github.zoom1fy.lcd-character-generator&quot; &amp; if exist &quot;%APPDATA%\io.github.zoom1fy.lcd-character-generator&quot; rmdir /s /q &quot;%APPDATA%\io.github.zoom1fy.lcd-character-generator&quot;"
+      Execute="deferred"
+      Impersonate="yes"
+      Return="ignore" />
+    <InstallExecuteSequence>
+      <Custom Action="RemoveAppData" Before="InstallFinalize">
+        <![CDATA[REMOVE="ALL" AND NOT UPGRADINGPRODUCTCODE]]>
+      </Custom>
+    </InstallExecuteSequence>
+  </Fragment>
+</Wix>

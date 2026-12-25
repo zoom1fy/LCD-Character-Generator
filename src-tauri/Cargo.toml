@@ -1,6 +1,6 @@
 [package]
 name = "lcd-character-generator"
-version = "0.22.0"
+version = "0.22.1"
 description = "LCD Character Generator - веб- и десктоп-редактор символьных LCD"
 authors = ["zoom1fy"]
 edition = "2021"

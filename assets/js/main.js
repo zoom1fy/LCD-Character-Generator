@@ -1,4 +1,4 @@
-const PROJECT_VERSION = '0.22.0';
+const PROJECT_VERSION = '0.22.1';
 
 /*============ ТЕМА ОФОРМЛЕНИЯ ============*/
 const THEME_STORAGE_KEY = 'theme';

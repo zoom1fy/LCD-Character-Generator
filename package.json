@@ -1,6 +1,6 @@
 {
   "name": "lcd-character-generator",
-  "version": "0.22.0",
+  "version": "0.22.1",
   "private": true,
   "description": "LCD Character Generator - веб- и десктоп-редактор символьных LCD",
   "scripts": {

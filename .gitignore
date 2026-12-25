@@ -2,3 +2,10 @@ tab-pane-future.html
 .prettierrc
 .agents
 skills-lock.json
+
+# Зависимости и сборка
+node_modules/
+dist/
+
+# Исходники десктопной ветки (feature/tauri-desktop)
+src-tauri/

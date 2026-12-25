@@ -31,6 +31,7 @@
     --color-lcd-cell-active-border: #00ff04;
     --color-bookmark-button-bg: #0069d9;
     --color-bookmark-button-shadow: rgba(15, 23, 42, 0.25);
+    --page-max-width: 1680px;
     --side-panel-width: min(540px, calc(100vw - 40px));
     --color-side-panel-bg: #ffffff;
     --color-side-panel-shadow: rgba(15, 23, 42, 0.25);
@@ -115,7 +116,7 @@ body {
 main#main {
     flex: 1 0 auto;
     width: 100%;
-    max-width: 1440px;
+    max-width: var(--page-max-width);
     margin: 0 auto;
     padding: 24px 24px 40px;
 }
@@ -174,8 +175,8 @@ main:focus-visible {
    Панель пикселей стоит над блоком управления анимацией (правые 320px нижнего ряда). */
 .workspace-main {
     display: grid;
-    grid-template-columns: minmax(260px, 320px) minmax(0, 1fr) minmax(200px, 320px);
-    gap: 20px;
+    grid-template-columns: minmax(260px, 340px) minmax(0, 1fr) minmax(220px, 340px);
+    gap: 24px;
     align-items: stretch;
 }
 
@@ -201,7 +202,7 @@ main:focus-visible {
     background-color: var(--color-saved-frames-bg);
     border-radius: 10px;
     box-shadow: 0 2px 4px var(--color-saved-frames-shadow);
-    padding: 12px;
+    padding: 14px;
     transition: 0.5s;
 }
 
@@ -230,7 +231,7 @@ main:focus-visible {
 }
 
 #pixels h2 {
-    font-size: 1.1rem;
+    font-size: 1.2rem;
     margin: 0;
 }
 
@@ -288,7 +289,7 @@ pre {
 
 .code-header h3 {
     margin: 0;
-    font-size: 18px;
+    font-size: 20px;
     line-height: 1.2;
     color: var(--color-secondary-text);
 }
@@ -305,8 +306,8 @@ pre {
    Пиксели и кнопки
    ========================================================================== */
 .pixel {
-    width: 26px;
-    height: 26px;
+    width: 30px;
+    height: 30px;
     padding: 0;
     border: 1px solid var(--color-border);
     border-radius: 0;
@@ -597,13 +598,13 @@ pre {
    Управление анимацией
    ========================================================================== */
 .animation-controls {
-    margin-top: 14px;
+    margin-top: 24px;
 }
 
 .animation-controls-container {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 320px;
-    gap: 20px;
+    grid-template-columns: minmax(0, 1fr) 340px;
+    gap: 24px;
 }
 
 .output {
@@ -631,7 +632,7 @@ pre {
 }
 
 .saved-frames {
-    padding: 12px;
+    padding: 14px;
     border: 1px solid var(--color-saved-frames-border);
     background-color: var(--color-saved-frames-bg);
     border-radius: 8px;
@@ -651,7 +652,7 @@ pre {
 }
 
 .saved-frames h3 {
-    font-size: 18px;
+    font-size: 20px;
     color: var(--color-secondary-text);
     margin: 0;
     text-align: left;
@@ -761,8 +762,8 @@ pre {
    Сохранённые кадры: обёртка с номером, состояния drag/edit
    ========================================================================== */
 .saved-frame {
-    width: 50px;
-    height: 80px;
+    width: 55px;
+    height: 88px;
     padding: 0;
     border: 0;
     border-radius: 4px;
@@ -816,17 +817,17 @@ pre {
 /* Номер кадра — наглядный порядок в анимации */
 .frame-number {
     position: absolute;
-    top: -8px;
-    left: -8px;
+    top: -9px;
+    left: -9px;
     z-index: 5;
-    width: 20px;
-    height: 20px;
+    width: 22px;
+    height: 22px;
     border-radius: 50%;
     background-color: var(--color-btn-primary);
     color: #fff;
-    font-size: 11px;
+    font-size: 12px;
     font-weight: bold;
-    line-height: 20px;
+    line-height: 22px;
     text-align: center;
     box-shadow: 0 1px 3px var(--color-saved-frames-shadow);
     pointer-events: none;
@@ -838,7 +839,7 @@ pre {
     flex: 0 0 auto;
     align-self: center;
     width: 4px;
-    height: 80px;
+    height: 88px;
     margin: 0 3px;
     border-radius: 2px;
     background-color: var(--color-btn-primary);
@@ -959,6 +960,7 @@ input[type="range"] {
     position: relative;
     display: flex;
     flex-direction: column;
+    container-type: inline-size;
 }
 
 .lcd-panel-header {
@@ -972,7 +974,7 @@ input[type="range"] {
 
 .lcd-panel-header h3 {
     margin: 0;
-    font-size: 18px;
+    font-size: 20px;
     color: var(--color-secondary-text);
 }
 
@@ -1048,7 +1050,7 @@ input[type="range"] {
 
 .lcd-display {
     margin: auto;
-    padding: 10px;
+    padding: 12px;
     border: 1px solid var(--color-border);
     background-color: var(--color-lcd-display-bg);
     border-radius: 8px;
@@ -1062,8 +1064,13 @@ input[type="range"] {
 }
 
 .lcd-cell {
+    /* Канвас 50x80 масштабируется под ширину карточки (5:8) без размытия.
+       clamp ограничивает размер на очень узких и очень широких экранах. */
     width: 30px;
     height: 48px;
+    width: clamp(30px, 5.5cqi, 48px);
+    height: auto;
+    aspect-ratio: 5 / 8;
     padding: 0;
     border: 0;
     box-sizing: content-box;
@@ -1071,8 +1078,7 @@ input[type="range"] {
     cursor: pointer;
     margin: 0;
     position: relative;
-    /* Канвас 50x80 уменьшается до CSS-размера (0.6) без размытия.
-       Рамка через outline не меняет content-box, поэтому все ячейки
+    /* Рамка через outline не меняет content-box, поэтому все ячейки
        масштабируются одинаково и при зуме страницы не дают ступенек. */
     outline: 1px solid var(--color-border);
     outline-offset: -1px;
@@ -1112,12 +1118,14 @@ input[type="range"] {
 
 /* Компактные ячейки для 20-колоночного дисплея */
 .lcd-display[data-cols='20'] {
-    padding: 8px;
+    padding: 10px;
 }
 
 .lcd-display[data-cols='20'] .lcd-cell {
     width: 25px;
     height: 40px;
+    width: clamp(25px, 4.6cqi, 40px);
+    height: auto;
 }
 
 /* ==========================================================================
@@ -1783,7 +1791,7 @@ option {
 /* Ноутбуки и планшеты: предпросмотр + редактор рядом, код под ними */
 @media (max-width: 1399px) {
     .workspace-main {
-        grid-template-columns: minmax(0, 1fr) minmax(200px, 320px);
+        grid-template-columns: minmax(0, 1fr) minmax(200px, 340px);
     }
 
     #lcd-panel {

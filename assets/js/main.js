@@ -83,6 +83,8 @@ function applyTranslations() {
         '{0}',
         editingFrameIndex === null ? '' : editingFrameIndex + 1
       );
+    } else if (key === 'about_version_web' || key === 'about_version_desktop') {
+      element.textContent = translations[userLang][key].replace('{0}', PROJECT_VERSION);
     } else {
       element.textContent = translations[userLang][key];
     }
@@ -1081,10 +1083,9 @@ function serializeWorkspaceState() {
   });
 }
 
-function saveStateToFile() {
+async function saveStateToFile() {
   const serialized = serializeWorkspaceState();
   const jsonState = JSON.stringify(serialized, null, 2);
-  const blob = new Blob([jsonState], { type: 'application/json' });
   const now = new Date();
   const day = String(now.getDate()).padStart(2, '0');
   const month = String(now.getMonth() + 1).padStart(2, '0');
@@ -1093,10 +1094,24 @@ function saveStateToFile() {
   const minutes = String(now.getMinutes()).padStart(2, '0');
   const seconds = String(now.getSeconds()).padStart(2, '0');
   const formattedDate = `${day}-${month}-${year}_${hours}-${minutes}-${seconds}`;
+  const filename = `saved_state_${formattedDate}.json`;
+
+  // В десктопе сохраняем через нативный диалог Tauri
+  if (window.LcdDesktop && window.LcdDesktop.isDesktop()) {
+    const result = await window.LcdDesktop.saveFile(jsonState, filename);
+    if (result && result.ok && !result.canceled) {
+      showToast(translations[userLang].success, translations[userLang].save_success, 'success');
+    } else if (!result || !result.ok) {
+      showErrorAlert('error_save_file');
+    }
+    return;
+  }
+
+  const blob = new Blob([jsonState], { type: 'application/json' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = `saved_state_${formattedDate}.json`;
+  a.download = filename;
   document.body.appendChild(a);
   a.click();
   document.body.removeChild(a);
@@ -1165,6 +1180,17 @@ function stateLoadErrorKey(error) {
   return 'error_load';
 }
 
+// Разбирает текст состояния и применяет его к рабочему пространству
+function applyStateText(text) {
+  try {
+    const state = LcdState.parseWorkspaceState(text);
+    applyWorkspaceState(state);
+    scheduleWorkspaceSave();
+  } catch (error) {
+    showErrorAlert(stateLoadErrorKey(error));
+  }
+}
+
 function loadStateFromFile(file) {
   if (!file) return;
   if (file.size > MAX_STATE_FILE_BYTES) {
@@ -1174,13 +1200,7 @@ function loadStateFromFile(file) {
 
   const reader = new FileReader();
   reader.onload = function (event) {
-    try {
-      const state = LcdState.parseWorkspaceState(event.target.result);
-      applyWorkspaceState(state);
-      scheduleWorkspaceSave();
-    } catch (error) {
-      showErrorAlert(stateLoadErrorKey(error));
-    }
+    applyStateText(event.target.result);
   };
   reader.onerror = function () {
     showErrorAlert('error_load_file_read');
@@ -1193,6 +1213,28 @@ function loadStateFromFile(file) {
   } catch {
     showErrorAlert('error_load');
   }
+}
+
+// В десктопе файл выбирается через нативный диалог Tauri
+async function loadStateFromDesktop() {
+  const result = await window.LcdDesktop.openFile();
+  if (!result || !result.ok) {
+    if (result && result.tooLarge) {
+      showErrorAlert('error_load_file_too_large');
+    } else {
+      showErrorAlert('error_load_file_read');
+    }
+    return;
+  }
+  if (result.canceled || !result.project) return;
+
+  const content = result.project.content;
+  const byteLength = new TextEncoder().encode(content).length;
+  if (byteLength > MAX_STATE_FILE_BYTES) {
+    showErrorAlert('error_load_file_too_large');
+    return;
+  }
+  applyStateText(content);
 }
 
 /*============ АВТОСОХРАНЕНИЕ В LOCALSTORAGE ============*/
@@ -1344,6 +1386,21 @@ tabList?.addEventListener('keydown', (event) => {
 $(document).ready(function () {
   applyTranslations();
 
+  // Высота липкой шапки: от неё отсчитывается верх выезжающей панели таблицы символов
+  const siteHeader = document.querySelector('.site-header');
+  if (siteHeader) {
+    const updateSiteHeaderHeight = () => {
+      const height = Math.ceil(siteHeader.getBoundingClientRect().height);
+      document.documentElement.style.setProperty('--site-header-height', `${height}px`);
+    };
+    updateSiteHeaderHeight();
+    if (typeof ResizeObserver === 'function') {
+      new ResizeObserver(updateSiteHeaderHeight).observe(siteHeader);
+    } else {
+      window.addEventListener('resize', updateSiteHeaderHeight);
+    }
+  }
+
   // Пиксельная сетка нужна до привязки обработчиков и восстановления состояния
   generatePixelGrid(8, 5);
   syncProjectionUi();
@@ -1391,7 +1448,11 @@ $(document).ready(function () {
 });
 
 document.getElementById('save-state').addEventListener('click', saveStateToFile);
-document.getElementById('load-state-btn').addEventListener('click', function () {
+document.getElementById('load-state-btn').addEventListener('click', async function () {
+  if (window.LcdDesktop && window.LcdDesktop.isDesktop()) {
+    await loadStateFromDesktop();
+    return;
+  }
   document.getElementById('load-state').click();
 });
 document.getElementById('load-state').addEventListener('change', function (event) {
@@ -1465,8 +1526,18 @@ async function copyToClipboard(elementId) {
 async function copyTextToClipboard(textToCopy) {
   let copied = false;
 
+  // В десктопе сначала пробуем нативный буфер обмена Tauri
+  if (window.LcdDesktop && window.LcdDesktop.isDesktop()) {
+    try {
+      const desktopResult = await window.LcdDesktop.copyText(textToCopy);
+      copied = Boolean(desktopResult && desktopResult.ok);
+    } catch {
+      copied = false;
+    }
+  }
+
   // Clipboard API доступен только в защищённом контексте
-  if (navigator.clipboard && window.isSecureContext) {
+  if (!copied && navigator.clipboard && window.isSecureContext) {
     try {
       await navigator.clipboard.writeText(textToCopy);
       copied = true;

@@ -7,5 +7,6 @@ skills-lock.json
 node_modules/
 dist/
 
-# Исходники десктопной ветки (feature/tauri-desktop)
-src-tauri/
+# Артефакты сборки Tauri (исходники src-tauri/ отслеживаются в этой ветке)
+src-tauri/target/
+src-tauri/gen/

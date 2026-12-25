@@ -1,6 +1,8 @@
 use serde::Serialize;
 use std::fs;
 use std::path::Path;
+#[cfg(not(debug_assertions))]
+use tauri_plugin_updater::UpdaterExt;
 
 const MAX_PROJECT_FILE_BYTES: u64 = 25 * 1024 * 1024;
 const DEFAULT_PROJECT_FILE_NAME: &str = "lcd-character-generator.json";
@@ -97,9 +99,43 @@ fn open_external(url: String) -> Result<(), String> {
     open::that(&url).map_err(|err| format!("Не удалось открыть ссылку: {err}"))
 }
 
+#[cfg(not(debug_assertions))]
+async fn install_available_update(app: tauri::AppHandle) -> tauri_plugin_updater::Result<bool> {
+    let updater = app.updater()?;
+    let Some(update) = updater.check().await? else {
+        return Ok(false);
+    };
+
+    update.download_and_install(|_, _| {}, || {}).await?;
+    Ok(true)
+}
+
+#[cfg(not(debug_assertions))]
+fn spawn_update_check(app: tauri::AppHandle) {
+    tauri::async_runtime::spawn(async move {
+        match install_available_update(app.clone()).await {
+            Ok(true) => {
+                // На Windows установщик обновления сам перезапускает приложение
+                #[cfg(not(target_os = "windows"))]
+                app.restart();
+            }
+            Ok(false) => {}
+            Err(error) => eprintln!("[updater] update check failed: {error}"),
+        }
+    });
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
+        .plugin(tauri_plugin_updater::Builder::new().build())
+        .setup(|app| {
+            #[cfg(not(debug_assertions))]
+            spawn_update_check(app.handle().clone());
+            #[cfg(debug_assertions)]
+            let _ = app;
+            Ok(())
+        })
         .invoke_handler(tauri::generate_handler![
             save_project_file,
             open_project_file,

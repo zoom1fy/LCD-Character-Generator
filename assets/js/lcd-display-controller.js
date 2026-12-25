@@ -1,8 +1,18 @@
 const lcdSelect = document.getElementById('lcd-select');
 const lcdDisplay = document.getElementById('lcd-display');
+const lcdEditToggle = document.getElementById('toggle-lcd-edit');
+const lcdEditHint = document.getElementById('lcd-edit-hint');
+
+let lcdEditMode = false;
+let lcdDragIndex = null;
+let lcdCellContextMenu = null;
+let lcdCellContextTrigger = null;
+let lcdCellContextOutsideHandler = null;
 
 // Функция создания ячеек LCD
 function createLcdCells(rows, cols) {
+  closeLcdCellContextMenu({ restoreFocus: false });
+  lcdDragIndex = null;
   // Останавливаем анимации старых ячеек
   lcdCells.forEach((cell) => {
     if (cell.dataset.animationFrame) {
@@ -44,11 +54,19 @@ function createLcdCells(rows, cols) {
   // Обновляем переменную lcdCells после пересоздания ячеек
   lcdCells = lcdDisplay.querySelectorAll('.lcd-cell');
 
-  // Назначаем обработчики кликов на новые ячейки
+  // Назначаем обработчики кликов и drag&drop на новые ячейки
   lcdCells.forEach((cell) => {
+    const index = parseInt(cell.getAttribute('data-index'), 10);
+    cell.draggable = lcdEditMode;
     cell.addEventListener('click', () => {
-      switchCell(parseInt(cell.getAttribute('data-index'), 10));
+      switchCell(index);
     });
+    cell.addEventListener('dragstart', handleLcdCellDragStart);
+    cell.addEventListener('dragend', handleLcdCellDragEnd);
+    cell.addEventListener('dragover', handleLcdCellDragOver);
+    cell.addEventListener('dragleave', handleLcdCellDragLeave);
+    cell.addEventListener('drop', handleLcdCellDrop);
+    cell.addEventListener('contextmenu', handleLcdCellContextMenu);
   });
 
   // Сбрасываем текущую ячейку и активируем первую
@@ -188,6 +206,235 @@ lcdDisplay.addEventListener('keyup', (event) => {
   if (!cell) return;
   event.preventDefault();
   switchCell(Number(cell.dataset.index));
+});
+
+/*============ РЕДАКТИРОВАНИЕ РАСПОЛОЖЕНИЯ ЯЧЕЕК ============*/
+function cleanupLcdDragState() {
+  lcdDragIndex = null;
+  lcdCells.forEach((item) => item.classList.remove('dragging', 'drag-over'));
+}
+
+function handleLcdCellDragStart(event) {
+  if (!lcdEditMode) {
+    event.preventDefault();
+    return;
+  }
+  const cell = event.currentTarget;
+  lcdCells.forEach((item) => item.classList.remove('drag-over'));
+  lcdDragIndex = Number(cell.dataset.index);
+  cell.classList.add('dragging');
+  if (event.dataTransfer) {
+    event.dataTransfer.effectAllowed = 'move';
+    event.dataTransfer.setData('text/plain', String(lcdDragIndex));
+  }
+}
+
+function handleLcdCellDragEnd() {
+  cleanupLcdDragState();
+}
+
+function handleLcdCellDragOver(event) {
+  if (!lcdEditMode || lcdDragIndex === null) return;
+  const cell = event.currentTarget;
+  if (Number(cell.dataset.index) === lcdDragIndex) return;
+  event.preventDefault();
+  if (event.dataTransfer) event.dataTransfer.dropEffect = 'move';
+  lcdCells.forEach((item) => item.classList.toggle('drag-over', item === cell));
+}
+
+function handleLcdCellDragLeave(event) {
+  if (!lcdEditMode) return;
+  event.currentTarget.classList.remove('drag-over');
+}
+
+function handleLcdCellDrop(event) {
+  if (!lcdEditMode || lcdDragIndex === null) return;
+  event.preventDefault();
+  const fromIndex = lcdDragIndex;
+  const toIndex = Number(event.currentTarget.dataset.index);
+  cleanupLcdDragState();
+  if (fromIndex !== toIndex) {
+    swapLcdCellAnimations(fromIndex, toIndex);
+  }
+}
+
+function swapLcdCellAnimations(fromIndex, toIndex) {
+  if (!Number.isInteger(fromIndex) || !Number.isInteger(toIndex) || fromIndex === toIndex) return;
+  if (
+    fromIndex < 0 ||
+    toIndex < 0 ||
+    fromIndex >= cellAnimations.length ||
+    toIndex >= cellAnimations.length
+  ) {
+    return;
+  }
+
+  if (animationInterval) stopAnimation();
+  stopEditingFrame();
+  if (currentCell !== null) syncCurrentCellFrames();
+
+  const moved = cellAnimations[fromIndex];
+  cellAnimations[fromIndex] = cellAnimations[toIndex];
+  cellAnimations[toIndex] = moved;
+
+  // Активная ячейка следует за своим содержимым после обмена
+  let nextActiveIndex = currentCellIndex;
+  if (currentCellIndex === fromIndex) nextActiveIndex = toIndex;
+  else if (currentCellIndex === toIndex) nextActiveIndex = fromIndex;
+
+  const [cols, rows] = currentConfig.split('x').map(Number);
+  createLcdCells(rows, cols);
+  if (nextActiveIndex > 0 && nextActiveIndex < cellAnimations.length) {
+    switchCell(nextActiveIndex);
+  }
+  scheduleWorkspaceSave();
+  generateOutput();
+}
+
+function clearLcdCell(index) {
+  if (!Number.isInteger(index) || index < 0 || index >= cellAnimations.length) return;
+  if (!Array.isArray(cellAnimations[index]) || cellAnimations[index].length === 0) return;
+
+  if (animationInterval) stopAnimation();
+  stopEditingFrame();
+
+  cellAnimations[index] = [];
+  stopCellAnimation(index);
+
+  if (index === currentCellIndex) {
+    savedFrames = clone(cellAnimations[index]);
+    currentFrameIndex = -1;
+    renderSavedFrames();
+    calculateMemoryUsage();
+    clear();
+  }
+
+  scheduleWorkspaceSave();
+  generateOutput();
+}
+
+function closeLcdCellContextMenu({ restoreFocus = false } = {}) {
+  if (!lcdCellContextMenu) return;
+  const menu = lcdCellContextMenu;
+  const trigger = lcdCellContextTrigger;
+  lcdCellContextMenu = null;
+  lcdCellContextTrigger = null;
+  if (lcdCellContextOutsideHandler) {
+    document.removeEventListener('pointerdown', lcdCellContextOutsideHandler, true);
+    lcdCellContextOutsideHandler = null;
+  }
+  menu.remove();
+  if (restoreFocus && trigger?.isConnected) {
+    trigger.focus({ preventScroll: true });
+  }
+}
+
+function showLcdCellContextMenu(event, index) {
+  closeLcdCellContextMenu({ restoreFocus: false });
+
+  const cell = event.currentTarget;
+  const hasFrames = Array.isArray(cellAnimations[index]) && cellAnimations[index].length > 0;
+  const dictionary = translations[userLang];
+
+  const menu = document.createElement('div');
+  menu.className = 'context-menu';
+  menu.setAttribute('role', 'menu');
+  menu.setAttribute('aria-label', dictionary.cell_actions || dictionary.frame_actions);
+  menu.tabIndex = -1;
+
+  let x = event.clientX;
+  let y = event.clientY;
+  if (!x && !y && cell) {
+    const rect = cell.getBoundingClientRect();
+    x = rect.left + rect.width / 2;
+    y = rect.top + rect.height / 2;
+  }
+  menu.style.left = `${x}px`;
+  menu.style.top = `${y}px`;
+
+  const clearItem = document.createElement('button');
+  clearItem.type = 'button';
+  clearItem.className = 'context-menu-item';
+  clearItem.setAttribute('role', 'menuitem');
+  clearItem.disabled = !hasFrames;
+
+  const icon = document.createElement('i');
+  icon.className = 'bi bi-trash3';
+  icon.setAttribute('aria-hidden', 'true');
+  const label = document.createElement('span');
+  label.textContent = dictionary.clear_cell;
+  clearItem.append(icon, label);
+
+  clearItem.addEventListener('click', () => {
+    if (clearItem.disabled) return;
+    closeLcdCellContextMenu({ restoreFocus: false });
+    clearLcdCell(index);
+    if (cell.isConnected) cell.focus({ preventScroll: true });
+  });
+
+  menu.appendChild(clearItem);
+  document.body.appendChild(menu);
+
+  menu.addEventListener('keydown', (keyEvent) => {
+    if (keyEvent.key === 'Escape') {
+      keyEvent.preventDefault();
+      keyEvent.stopPropagation();
+      closeLcdCellContextMenu({ restoreFocus: true });
+      return;
+    }
+    if (keyEvent.key === 'Tab') {
+      closeLcdCellContextMenu({ restoreFocus: false });
+    }
+  });
+
+  lcdCellContextOutsideHandler = (pointerEvent) => {
+    if (!menu.contains(pointerEvent.target)) {
+      closeLcdCellContextMenu({ restoreFocus: false });
+    }
+  };
+  document.addEventListener('pointerdown', lcdCellContextOutsideHandler, true);
+
+  lcdCellContextMenu = menu;
+  lcdCellContextTrigger = cell;
+
+  const rect = menu.getBoundingClientRect();
+  if (rect.right > window.innerWidth) {
+    menu.style.left = `${Math.max(5, window.innerWidth - rect.width - 5)}px`;
+  }
+  if (rect.bottom > window.innerHeight) {
+    menu.style.top = `${Math.max(5, window.innerHeight - rect.height - 5)}px`;
+  }
+
+  if (!clearItem.disabled) {
+    clearItem.focus({ preventScroll: true });
+  } else {
+    menu.focus({ preventScroll: true });
+  }
+}
+
+function handleLcdCellContextMenu(event) {
+  if (!lcdEditMode) return;
+  event.preventDefault();
+  showLcdCellContextMenu(event, Number(event.currentTarget.dataset.index));
+}
+
+function setLcdEditMode(enabled) {
+  lcdEditMode = Boolean(enabled);
+  cleanupLcdDragState();
+  closeLcdCellContextMenu({ restoreFocus: false });
+  lcdDisplay.classList.toggle('lcd-edit-mode', lcdEditMode);
+  if (lcdEditToggle) lcdEditToggle.setAttribute('aria-pressed', String(lcdEditMode));
+  if (lcdEditHint) {
+    lcdEditHint.classList.toggle('is-visible', lcdEditMode);
+    lcdEditHint.setAttribute('aria-hidden', String(!lcdEditMode));
+  }
+  lcdCells.forEach((cell) => {
+    cell.draggable = lcdEditMode;
+  });
+}
+
+lcdEditToggle?.addEventListener('click', () => {
+  setLcdEditMode(!lcdEditMode);
 });
 
 function startCellAnimation(cellIndex) {

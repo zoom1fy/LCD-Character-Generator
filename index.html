@@ -298,14 +298,33 @@
                   <section id="lcd-panel" class="panel">
                     <div class="lcd-panel-header">
                       <h3 data-i18n="preview">LCD Preview</h3>
-                      <select
-                        id="lcd-select"
-                        aria-label="Display configuration"
-                        data-i18n-aria-label="display_config"
-                      >
-                        <option value="16x2">16x2</option>
-                        <option value="20x4">20x4</option>
-                      </select>
+                      <div class="lcd-panel-actions">
+                        <select
+                          id="lcd-select"
+                          aria-label="Display configuration"
+                          data-i18n-aria-label="display_config"
+                        >
+                          <option value="16x2">16x2</option>
+                          <option value="20x4">20x4</option>
+                        </select>
+                        <button
+                          id="toggle-lcd-edit"
+                          class="lcd-tool-btn"
+                          type="button"
+                          aria-pressed="false"
+                          aria-label="Edit cell layout"
+                          data-i18n-aria-label="lcd_edit_toggle"
+                          title="Edit cell layout"
+                          data-i18n-title="lcd_edit_toggle"
+                        >
+                          <i class="bi bi-pencil-square" aria-hidden="true"></i>
+                        </button>
+                      </div>
+                    </div>
+                    <div class="lcd-edit-hint-wrap" id="lcd-edit-hint" aria-hidden="true">
+                      <p class="lcd-edit-hint" data-i18n="lcd_edit_hint">
+                        Drag a cell to move it. Right-click to clear a cell.
+                      </p>
                     </div>
                     <div
                       id="lcd-display"

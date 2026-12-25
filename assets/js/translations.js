@@ -102,6 +102,10 @@ const translations = {
     character_bytes: 'Generated character bytes',
     frame_actions: 'Frame actions',
     toggle_navigation: 'Toggle navigation',
+    lcd_edit_toggle: 'Edit cell layout',
+    lcd_edit_hint: 'Drag a cell to move it. Right-click to clear a cell.',
+    cell_actions: 'Cell actions',
+    clear_cell: 'Clear cell',
     about_title: 'About',
     about_description:
       'A tool for designing custom characters, previewing animations and generating Arduino code for HD44780 LCD modules.',
@@ -259,6 +263,10 @@ const translations = {
     character_bytes: 'Байты сгенерированного символа',
     frame_actions: 'Действия с кадром',
     toggle_navigation: 'Переключить навигацию',
+    lcd_edit_toggle: 'Редактировать ячейки',
+    lcd_edit_hint: 'Перетащите ячейку, чтобы переместить её. Правый клик — очистить ячейку.',
+    cell_actions: 'Действия с ячейкой',
+    clear_cell: 'Очистить ячейку',
     about_title: 'О проекте',
     about_description:
       'Инструмент для создания собственных символов, предпросмотра анимаций и генерации кода Arduino для LCD-модулей HD44780.',

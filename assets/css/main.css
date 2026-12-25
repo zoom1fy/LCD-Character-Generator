@@ -956,6 +956,7 @@ input[type="range"] {
    LCD дисплей
    ========================================================================== */
 #lcd-panel {
+    position: relative;
     display: flex;
     flex-direction: column;
 }
@@ -979,6 +980,70 @@ input[type="range"] {
     width: auto;
     padding: 6px 30px 6px 10px;
     font-size: 14px;
+}
+
+.lcd-panel-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.lcd-tool-btn {
+    width: 32px;
+    height: 32px;
+    flex: 0 0 32px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+    background-color: var(--color-saved-frames-bg);
+    color: var(--color-secondary-text);
+    font-size: 14px;
+    cursor: pointer;
+    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.lcd-tool-btn[hidden] {
+    display: none;
+}
+
+.lcd-tool-btn:hover {
+    border-color: var(--color-btn-primary);
+    color: var(--color-btn-primary);
+}
+
+.lcd-tool-btn[aria-pressed='true'] {
+    border-color: var(--color-btn-primary);
+    background-color: var(--color-btn-primary);
+    color: #fff;
+}
+
+.lcd-edit-hint-wrap {
+    position: absolute;
+    top: 48px;
+    left: 12px;
+    right: 12px;
+    z-index: 5;
+    pointer-events: none;
+    opacity: 0;
+    transform: translateY(-4px);
+    transition: opacity 0.22s ease, transform 0.28s ease;
+}
+
+.lcd-edit-hint-wrap.is-visible {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.lcd-edit-hint {
+    margin: 0;
+    color: var(--color-secondary-text);
+    font-size: 12px;
+    font-weight: normal;
+    line-height: 1.35;
+    text-align: left;
 }
 
 .lcd-display {
@@ -1022,6 +1087,27 @@ input[type="range"] {
 .lcd-cell:focus-visible {
     outline: 2px solid var(--color-lcd-cell-active-border);
     outline-offset: 2px;
+}
+
+/* Режим редактирования расположения ячеек */
+.lcd-display.lcd-edit-mode .lcd-cell {
+    cursor: grab;
+}
+
+.lcd-display.lcd-edit-mode .lcd-cell:active {
+    cursor: grabbing;
+}
+
+.lcd-cell.dragging {
+    opacity: 0.45;
+}
+
+.lcd-cell.drag-over {
+    position: relative;
+    z-index: 2;
+    outline: 3px solid var(--color-btn-primary);
+    outline-offset: -3px;
+    filter: brightness(1.12);
 }
 
 /* Компактные ячейки для 20-колоночного дисплея */
@@ -1520,6 +1606,22 @@ input[type="range"] {
     outline-offset: -2px;
 }
 
+.context-menu-item:disabled {
+    opacity: 0.45;
+    cursor: default;
+}
+
+.context-menu-item:disabled:hover,
+.context-menu-item:disabled:focus-visible {
+    background-color: transparent;
+}
+
+.context-menu-item .bi {
+    width: 16px;
+    font-size: 14px;
+    text-align: center;
+}
+
 .context-menu-icon {
     display: block;
     flex: 0 0 16px;
@@ -1900,6 +2002,10 @@ option {
     .view-mode-button,
     .character-cell,
     .character-cell canvas {
+        transition: none;
+    }
+
+    .lcd-edit-hint-wrap {
         transition: none;
     }
 
